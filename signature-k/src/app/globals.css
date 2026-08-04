@@ -1,0 +1,168 @@
+@import "tailwindcss";
+
+/* Theme variants */
+@custom-variant light (&:is(.light *));
+@custom-variant dark (&:is(.dark *));
+
+/* ---------- THEME LAYER: raw pigments (constant across themes) ---------- */
+@theme {
+  --color-obsidian: #0B0B0B;
+  --color-carbon: #141414;
+  --color-graphite: #1D1D1D;
+  --color-slate: #2A3138;
+  --color-mist: #BCC3CB;
+  --color-ivory: #F8F6F1;
+  --color-gold: #C9A86A;
+  --color-gold-antique: #A98243;
+  --color-hairline: rgba(248, 246, 241, 0.08);
+  --color-hairline-strong: rgba(248, 246, 241, 0.14);
+
+  /* LEGACY ALIASES (literal) — keep existing pages rendering */
+  --color-brandBg: #0B0B0B;
+  --color-brandSurface: #141414;
+  --color-brandDark: #F8F6F1;
+  --color-brandMuted: #A6A29A;
+  --color-brandGold: #C9A86A;
+  --color-brandGoldHover: #A98243;
+  --color-brandBorder: rgba(248, 246, 241, 0.12);
+
+  /* Fonts */
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-bodoni), ui-serif, Georgia, serif;
+  --font-serif: var(--font-bodoni), ui-serif, Georgia, serif;
+
+  /* Radius (6 / 12 / 20 / pill) */
+  --radius-sm: 6px;
+  --radius-md: 12px;
+  --radius-lg: 20px;
+  --radius-full: 9999px;
+
+  /* Shadows — very subtle; dark surfaces lean on contrast */
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.25);
+  --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.3);
+  --shadow-lg: 0 12px 40px rgba(0, 0, 0, 0.4);
+
+  /* Motion durations */
+  --duration-fast: 150ms;
+  --duration-normal: 250ms;
+  --duration-reveal: 600ms;
+  --duration-page: 900ms;
+
+  /* Motion easings */
+  --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+/* ---------- SEMANTIC TOKENS — dark (default) ---------- */
+:root,
+.dark {
+  --color-background: var(--color-obsidian);
+  --color-foreground: var(--color-ivory);
+  --color-surface-0: var(--color-obsidian);
+  --color-surface-1: var(--color-carbon);
+  --color-surface-2: var(--color-graphite);
+  --color-surface-3: #1E1F21;
+  --color-surface-4: #232528;
+  --color-surface-overlay: rgba(11, 11, 11, 0.82);
+  --color-primary: var(--color-gold);
+  --color-on-primary: #0B0B0B;
+  --color-accent: var(--color-gold);
+  --color-muted: var(--color-mist);
+  --color-border: var(--color-hairline);
+  --color-ring: var(--color-gold);
+  --color-success: #7FAE7A;
+  --color-warning: #C9A86A;
+  --color-error: #C96A6A;
+}
+
+/* ---------- SEMANTIC TOKENS — light (mirror) ---------- */
+.light {
+  --color-background: #F6F4EF;
+  --color-foreground: #141414;
+  --color-surface-0: #F6F4EF;
+  --color-surface-1: #FFFFFF;
+  --color-surface-2: #F1EEE8;
+  --color-surface-3: #F8F6F1;
+  --color-surface-4: #FFFFFF;
+  --color-surface-overlay: rgba(20, 20, 20, 0.55);
+  --color-primary: var(--color-gold-antique);
+  --color-on-primary: #F8F6F1;
+  --color-accent: var(--color-gold-antique);
+  --color-muted: #6B6B6B;
+  --color-border: rgba(20, 20, 20, 0.14);
+  --color-ring: var(--color-gold-antique);
+  --color-success: #3E7C46;
+  --color-warning: #8A6A2B;
+  --color-error: #B33A3A;
+}
+
+/* ---------- EXPOSE SEMANTIC TOKENS TO UTILITIES ---------- */
+@theme inline {
+  --color-background: var(--color-background);
+  --color-foreground: var(--color-foreground);
+  --color-surface-0: var(--color-surface-0);
+  --color-surface-1: var(--color-surface-1);
+  --color-surface-2: var(--color-surface-2);
+  --color-surface-3: var(--color-surface-3);
+  --color-surface-4: var(--color-surface-4);
+  --color-surface-overlay: var(--color-surface-overlay);
+  --color-primary: var(--color-primary);
+  --color-on-primary: var(--color-on-primary);
+  --color-accent: var(--color-accent);
+  --color-muted: var(--color-muted);
+  --color-border: var(--color-border);
+  --color-ring: var(--color-ring);
+  --color-success: var(--color-success);
+  --color-warning: var(--color-warning);
+  --color-error: var(--color-error);
+}
+
+/* ---------- BASE ---------- */
+html {
+  scroll-behavior: auto;
+  color-scheme: dark;
+}
+.light {
+  color-scheme: light;
+}
+
+body {
+  background-color: var(--color-background);
+  color: var(--color-foreground);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+::selection {
+  background-color: var(--color-gold);
+  color: #0B0B0B;
+}
+
+/* Visible keyboard focus everywhere (gold ring) */
+:focus-visible {
+  outline: 2px solid var(--color-ring);
+  outline-offset: 2px;
+}
+
+/* ---------- UTILITY LABELS (sans, uppercase, tracked) ---------- */
+@utility label {
+  font-family: var(--font-sans);
+  font-size: 0.75rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+/* ---------- REDUCED MOTION ---------- */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
