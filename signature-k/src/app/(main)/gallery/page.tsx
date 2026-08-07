@@ -29,12 +29,15 @@ export default function GalleryPage() {
     };
   }, []);
 
+  const featured = items.filter((item) => item.is_featured);
+  const gallery = featured.length > 0 ? featured : items;
+
   const move = useCallback((dir: 1 | -1) => {
     setActiveIndex((current) => {
-      if (current === null || items.length === 0) return current;
-      return (current + dir + items.length) % items.length;
+      if (current === null || gallery.length === 0) return current;
+      return (current + dir + gallery.length) % gallery.length;
     });
-  }, [items.length]);
+  }, [gallery.length]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -46,9 +49,6 @@ export default function GalleryPage() {
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [activeIndex, move]);
-
-  const featured = items.filter((item) => item.is_featured);
-  const gallery = featured.length > 0 ? featured : items;
 
   return (
     <div className="min-h-screen bg-brandBg pt-28 pb-32 px-6">
