@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
 import { handleApiError, AuthenticationError, AuthorizationError, NotFoundError } from '@/lib/utils/errors';
+import { z } from 'zod';
+import { validateBody } from '@/lib/utils/validation';
 
 export async function PATCH(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
@@ -12,7 +14,10 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
     if (!profile || profile.role !== 'admin') throw new AuthorizationError();
 
     const body = await request.json();
-    const { data, error } = await supabase.from('faqs').update(body).eq('id', id).select().single();
+    const schema = z.object({ question: z.string().min(1).optional(), answer: z.string().min(1).optional(), display_order: z.number().int().optional().nullable(), is_published: z.boolean().optional() });
+    const validated = validateBody(schema, body);
+
+    const { data, error } = await supabase.from('faqs').update(validated).eq('id', id).select().single();
     if (error) throw new Error(error.message);
     if (!data) throw new NotFoundError();
     return NextResponse.json({ success: true, data });

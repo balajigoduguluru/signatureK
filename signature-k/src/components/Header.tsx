@@ -36,12 +36,12 @@ export default function Header() {
           <Link href="/" className="hover:text-brandGold transition-colors border-b border-transparent hover:border-brandGold pb-1">home</Link>
           <Link href="/our-story" className="hover:text-brandGold transition-colors border-b border-transparent hover:border-brandGold pb-1">about us</Link>
           <Link href="/portfolio" className="hover:text-brandGold transition-colors border-b border-transparent hover:border-brandGold pb-1">albums</Link>
+          <Link href="/gallery" className="hover:text-brandGold transition-colors border-b border-transparent hover:border-brandGold pb-1">gallery</Link>
           <Link href="/services" className="hover:text-brandGold transition-colors border-b border-transparent hover:border-brandGold pb-1">services</Link>
           <Link href="/pricing" className="hover:text-brandGold transition-colors border-b border-transparent hover:border-brandGold pb-1">pricing</Link>
-          <Link href="/contact" className="hover:text-brandGold transition-colors border-b border-transparent hover:border-brandGold pb-1">contact</Link>
           <Link href="/blog" className="hover:text-brandGold transition-colors border-b border-transparent hover:border-brandGold pb-1">blog</Link>
-          <Link href="/gallery" className="hover:text-brandGold transition-colors border-b border-transparent hover:border-brandGold pb-1">gallery</Link>
           <Link href="/testimonials" className="hover:text-brandGold transition-colors border-b border-transparent hover:border-brandGold pb-1">testimonials</Link>
+          <Link href="/contact" className="hover:text-brandGold transition-colors border-b border-transparent hover:border-brandGold pb-1">contact</Link>
         </nav>
 
         {/* Right: CTA Buttons */}
