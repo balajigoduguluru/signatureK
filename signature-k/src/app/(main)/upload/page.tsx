@@ -19,7 +19,6 @@ function UploadPage() {
   // Lead / enquiry fields
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
-  const [projectName, setProjectName] = useState("");
   const [driveLink, setDriveLink] = useState("");
   const [notes, setNotes] = useState("");
 
@@ -77,7 +76,6 @@ function UploadPage() {
     setError("");
     setName("");
     setEmail("");
-    setProjectName("");
     setDriveLink("");
     setNotes("");
     setDesignTier("standard");
@@ -123,12 +121,13 @@ function UploadPage() {
         if (!name.trim()) throw new Error("Please enter your name.");
         if (!driveLink.trim()) throw new Error("Please enter your Google Drive link.");
 
-        const configLine = [designTier, printCollection, finish, sizeTier]
-          .map((v) => v.trim())
-          .filter(Boolean)
-          .join(" / ");
+        // Only include config in the guest message when it actually came from the pricing pre-fill.
+        // Otherwise the design tier defaults to "standard" and we'd fabricate a config the
+        // guest never saw or chose.
+        const configLine = prefillFromPricing
+          ? [designTier, printCollection, finish, sizeTier].map((v) => v.trim()).filter(Boolean).join(" / ")
+          : "";
         const message = [
-          projectName.trim() ? `Project: ${projectName.trim()}` : null,
           `Drive link: ${driveLink.trim()}`,
           configLine ? `Configuration: ${configLine} (${sheetCount} sheets)` : null,
           notes.trim() ? `Notes: ${notes.trim()}` : null,
