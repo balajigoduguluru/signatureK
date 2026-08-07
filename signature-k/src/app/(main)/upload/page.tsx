@@ -2,9 +2,10 @@
 
 import React, { useState, useEffect, Suspense } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Cloud, CheckCircle, Loader2, Link as LinkIcon, FolderHeart, User, Mail, AlertCircle } from "lucide-react";
+import { Cloud, CheckCircle, Loader2, Link as LinkIcon, User, Mail, AlertCircle } from "lucide-react";
 import { submitEnquiry } from "@/lib/api/enquiries";
 import type { DesignTier } from "@/types/enums";
+import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 
 type AuthStatus = "loading" | "authenticated" | "guest";
@@ -29,6 +30,13 @@ function UploadPage() {
   const initialFinish = searchParams.get("finish");
   const initialSize = searchParams.get("size");
   const initialSheets = searchParams.get("sheets");
+  // True when the visitor arrived from the pricing configurator (config pre-filled).
+  const prefillFromPricing =
+    initialTier !== null ||
+    initialCollection !== null ||
+    initialFinish !== null ||
+    initialSize !== null ||
+    initialSheets !== null;
 
   const [designTier, setDesignTier] = useState<DesignTier>(
     initialTier === "basic" || initialTier === "standard" || initialTier === "premium"
@@ -150,12 +158,35 @@ function UploadPage() {
       <div className="max-w-3xl mx-auto">
 
         {/* Header */}
-        <div className="text-center mb-16">
-          <h1 className="font-serif text-5xl md:text-6xl text-brandDark mb-6 tracking-tight">Start a Project</h1>
+        <div className="text-center mb-10">
+          <h1 className="font-serif text-5xl md:text-6xl text-brandDark mb-6 tracking-tight">
+            {authStatus === "authenticated" ? "Start an Order" : "Request a Quote"}
+          </h1>
           <p className="font-sans text-brandMuted text-lg leading-relaxed font-light max-w-xl mx-auto">
-            Submit your curated Google Drive links for album design and editing. Please ensure sharing settings are set to &quot;Anyone with the link&quot;.
+            {authStatus === "authenticated"
+              ? "Configure your album and submit your images. We'll confirm your order and begin design."
+              : "Share your Google Drive link and our studio will prepare a quotation for you."}
           </p>
         </div>
+
+        {/* Auth-aware flow banner */}
+        {authStatus !== "loading" && (
+          <div className="max-w-3xl mx-auto mb-10">
+            <div className={`flex items-center justify-between gap-4 rounded-xl border px-5 py-4 ${authStatus === "authenticated" ? "border-brandGold/30 bg-brandGold/5" : "border-brandBorder bg-brandSurface"}`}>
+              <p className="font-sans text-sm text-brandMuted">
+                {authStatus === "authenticated"
+                  ? "You're signed in — this will create an order."
+                  : "Not signed in — this will be sent as a quote request."}
+              </p>
+              <Link
+                href={authStatus === "authenticated" ? "/pricing" : "/portal/login"}
+                className="shrink-0 text-brandGold hover:text-brandGoldHover font-sans text-xs uppercase tracking-widest font-semibold transition-colors"
+              >
+                {authStatus === "authenticated" ? "Just requesting a quote?" : "Sign in to start an order"}
+              </Link>
+            </div>
+          </div>
+        )}
 
         {/* Upload Form */}
         <div className="bg-brandSurface border border-brandBorder rounded-3xl p-8 md:p-12 shadow-2xl shadow-brandDark/5 relative overflow-hidden">
@@ -217,29 +248,13 @@ function UploadPage() {
                   </div>
                 )}
 
-                <div className="space-y-2">
-                  <label htmlFor="projectName" className="block text-sm font-sans font-bold tracking-widest uppercase text-brandDark">
-                    Project Name
-                  </label>
-                  <div className="relative">
-                    <FolderHeart className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-brandMuted" />
-                    <input
-                      type="text"
-                      id="projectName"
-                      required
-                      value={projectName}
-                      onChange={(e) => setProjectName(e.target.value)}
-                      className="w-full bg-brandBg border border-brandBorder rounded-xl py-4 pl-12 pr-4 text-brandDark font-sans focus:outline-none focus:border-brandGold transition-colors placeholder:text-brandMuted/50"
-                      placeholder="e.g. Rahul Wedding Album"
-                    />
-                  </div>
-                </div>
-
-                {authStatus === "authenticated" && (
+                {(authStatus === "authenticated" || (authStatus === "guest" && prefillFromPricing)) && (
                   <fieldset className="space-y-6 border border-brandBorder rounded-2xl p-6 bg-brandBg/40">
                     <legend className="sr-only">Album Configuration</legend>
                     <p className="text-xs text-brandMuted font-sans -mb-2">
-                      Complete the album configuration so your order can be created with the right options.
+                      {authStatus === "authenticated"
+                        ? "Complete the album configuration so your order can be created with the right options."
+                        : "Pre-filled from the pricing page — adjust as needed for your quote."}
                     </p>
 
                     <div className="space-y-2">
@@ -265,7 +280,7 @@ function UploadPage() {
                       <input
                         type="text"
                         id="printCollection"
-                        required
+                        required={authStatus === "authenticated"}
                         value={printCollection}
                         onChange={(e) => setPrintCollection(e.target.value)}
                         className="w-full bg-brandBg border border-brandBorder rounded-xl py-4 px-4 text-brandDark font-sans focus:outline-none focus:border-brandGold transition-colors placeholder:text-brandMuted/50"
@@ -280,7 +295,7 @@ function UploadPage() {
                       <input
                         type="text"
                         id="finish"
-                        required
+                        required={authStatus === "authenticated"}
                         value={finish}
                         onChange={(e) => setFinish(e.target.value)}
                         className="w-full bg-brandBg border border-brandBorder rounded-xl py-4 px-4 text-brandDark font-sans focus:outline-none focus:border-brandGold transition-colors placeholder:text-brandMuted/50"
@@ -295,7 +310,7 @@ function UploadPage() {
                       <input
                         type="text"
                         id="sizeTier"
-                        required
+                        required={authStatus === "authenticated"}
                         value={sizeTier}
                         onChange={(e) => setSizeTier(e.target.value)}
                         className="w-full bg-brandBg border border-brandBorder rounded-xl py-4 px-4 text-brandDark font-sans focus:outline-none focus:border-brandGold transition-colors placeholder:text-brandMuted/50"
@@ -310,7 +325,7 @@ function UploadPage() {
                       <input
                         type="number"
                         id="sheetCount"
-                        required
+                        required={authStatus === "authenticated"}
                         min={1}
                         value={sheetCount}
                         onChange={(e) => setSheetCount(e.target.value)}
@@ -340,19 +355,21 @@ function UploadPage() {
                   <p className="text-xs text-brandMuted font-sans">Must contain High-Res JPEGs or RAW files.</p>
                 </div>
 
-                <div className="space-y-2">
-                  <label htmlFor="notes" className="block text-sm font-sans font-bold tracking-widest uppercase text-brandDark">
-                    Additional Instructions
-                  </label>
-                  <textarea
-                    id="notes"
-                    rows={4}
-                    value={notes}
-                    onChange={(e) => setNotes(e.target.value)}
-                    className="w-full bg-brandBg border border-brandBorder rounded-xl p-4 text-brandDark font-sans focus:outline-none focus:border-brandGold transition-colors placeholder:text-brandMuted/50 resize-none"
-                    placeholder="Any specific editing style, album layout preferences, or rush requirements?"
-                  />
-                </div>
+                {authStatus !== "authenticated" && (
+                  <div className="space-y-2">
+                    <label htmlFor="notes" className="block text-sm font-sans font-bold tracking-widest uppercase text-brandDark">
+                      Additional Instructions
+                    </label>
+                    <textarea
+                      id="notes"
+                      rows={4}
+                      value={notes}
+                      onChange={(e) => setNotes(e.target.value)}
+                      className="w-full bg-brandBg border border-brandBorder rounded-xl p-4 text-brandDark font-sans focus:outline-none focus:border-brandGold transition-colors placeholder:text-brandMuted/50 resize-none"
+                      placeholder="Any specific editing style, album layout preferences, or rush requirements?"
+                    />
+                  </div>
+                )}
 
                 <div className="pt-6 border-t border-brandBorder">
                   <button
