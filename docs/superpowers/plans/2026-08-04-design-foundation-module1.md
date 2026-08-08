@@ -232,7 +232,7 @@ cd signature-k && git add src/app/globals.css && git commit -m "feat(foundation)
 - Consumes: semantic tokens from Task 1; `--font-bodoni`, `--font-inter` CSS vars.
 - Produces: `--font-bodoni` variable wired; `<ThemeProvider>` wraps `<body>` and sets `light`/`dark` class on `<html>` (defaults dark, honors `localStorage["sk-theme"]`); body consumes `bg-background text-foreground`.
 
-- [ ] **Step 1: Create `signature-k/src/components/ThemeProvider.tsx`**
+- [x] **Step 1: Create `signature-k/src/components/ThemeProvider.tsx`**
 
 ```tsx
 "use client";
@@ -257,7 +257,7 @@ export default function ThemeProvider({ children }: { children: React.ReactNode 
 }
 ```
 
-- [ ] **Step 2: Rewrite `signature-k/src/app/layout.tsx`**
+- [x] **Step 2: Rewrite `signature-k/src/app/layout.tsx`**
 
 ```tsx
 import type { Metadata } from "next";
@@ -298,12 +298,12 @@ export default function RootLayout({
 }
 ```
 
-- [ ] **Step 3: Type-check and build**
+- [x] **Step 3: Type-check and build**
 
 Run: `cd signature-k && npx tsc --noEmit && npm run build`
 Expected: both pass. (Confirms `Bodoni_Moda` is a valid `next/font/google` export and `@/components/ThemeProvider` resolves.)
 
-- [ ] **Step 4: Commit**
+- [x] **Step 4: Commit**
 
 ```bash
 cd signature-k && git add src/app/layout.tsx src/components/ThemeProvider.tsx && git commit -m "feat(foundation): Bodoni Moda display font + theme provider shell"
@@ -320,7 +320,7 @@ cd signature-k && git add src/app/layout.tsx src/components/ThemeProvider.tsx &&
 - Consumes: no tokens (image asset).
 - Produces: unchanged props `{ className?, light? }`. Renders `/logo.jpg` legible on black (no `brightness-0 invert` which produces a flat silhouette), modest height with clear space.
 
-- [ ] **Step 1: Rewrite `signature-k/src/components/Logo.tsx`**
+- [x] **Step 1: Rewrite `signature-k/src/components/Logo.tsx`**
 
 ```tsx
 import Image from "next/image";
@@ -345,12 +345,12 @@ export default function Logo({ className = "", light = false }: { className?: st
 }
 ```
 
-- [ ] **Step 2: Verify visually**
+- [x] **Step 2: Verify visually**
 
 Run: open `http://localhost:3000` and confirm header logo reads clearly on the black hero.
 Expected: mark is legible, not a black blob, not a harsh silhouette.
 
-- [ ] **Step 3: Commit**
+- [x] **Step 3: Commit**
 
 ```bash
 cd signature-k && git add src/components/Logo.tsx && git commit -m "feat(foundation): legible logo treatment on black surfaces"
@@ -367,7 +367,7 @@ cd signature-k && git add src/components/Logo.tsx && git commit -m "feat(foundat
 - Consumes: `Logo`, `Button` (Task 6 — for now inline the CTA link, replace in Task 6 if desired), semantic tokens, `usePathname` for active state.
 - Produces: same default export `Header`. Transparent over hero → near-black blur on scroll → height 80px→68px; centered nav with gold underline active; single "Get started" CTA to `/upload`; mobile full-screen drawer preserving all routes; **decorative dots removed**.
 
-- [ ] **Step 1: Rewrite `signature-k/src/components/Header.tsx`**
+- [x] **Step 1: Rewrite `signature-k/src/components/Header.tsx`**
 
 ```tsx
 "use client";
@@ -508,12 +508,12 @@ export default function Header() {
 
 Note: `--z-sticky`/`--z-overlay` resolve via Task 6's z-index tokens.
 
-- [ ] **Step 2: Build + visual check**
+- [x] **Step 2: Build + visual check**
 
 Run: `cd signature-k && npm run build`
 Expected: builds. Then scroll the homepage: header stays transparent over hero, gains blur on scroll, compresses 80→68px, active nav shows gold underline; menu button opens the drawer on mobile width.
 
-- [ ] **Step 3: Commit**
+- [x] **Step 3: Commit**
 
 ```bash
 cd signature-k && git add src/components/Header.tsx && git commit -m "feat(foundation): redesigned header (blur-on-scroll, gold underline, mobile drawer)"
@@ -530,7 +530,7 @@ cd signature-k && git add src/components/Header.tsx && git commit -m "feat(found
 - Consumes: `Logo`, semantic tokens.
 - Produces: same default export `Footer`. Editorial layout, generous whitespace, hairline dividers; **preserves all copy/links/contact/newsletter/socials/policies exactly**; reads like the closing page of an album.
 
-- [ ] **Step 1: Rewrite `signature-k/src/components/Footer.tsx`**
+- [x] **Step 1: Rewrite `signature-k/src/components/Footer.tsx`**
 
 ```tsx
 import Link from "next/link";
@@ -611,12 +611,12 @@ export default function Footer() {
 }
 ```
 
-- [ ] **Step 2: Build + visual check**
+- [x] **Step 2: Build + visual check**
 
 Run: `cd signature-k && npm run build`
 Expected: builds. Homepage footer shows editorial 12-col grid, hairline dividers, all prior links/contact/socials/newsletter present.
 
-- [ ] **Step 3: Commit**
+- [x] **Step 3: Commit**
 
 ```bash
 cd signature-k && git add src/components/Footer.tsx && git commit -m "feat(foundation): redesigned editorial footer (content preserved)"
@@ -633,7 +633,7 @@ cd signature-k && git add src/components/Footer.tsx && git commit -m "feat(found
 **Interfaces:**
 - Produces: `--z-dropdown/sticky/overlay/modal/tooltip/toast` tokens consumed by Header and all overlays; `--space-*` named spacing tokens; motion helper classes `.reveal`, `.reveal-visible`; base component-token classes for Badge/Chip/Divider/Accordion/Tabs/Tooltip/Toast/Progress/Breadcrumb/Timeline/Avatar/Skeleton/Table/Pagination/Sidebar/Search/CommandPalette/StatusBadge/Notification/EmptyState/Loading.
 
-- [ ] **Step 1: Create `signature-k/src/styles/component-tokens.css`**
+- [x] **Step 1: Create `signature-k/src/styles/component-tokens.css`**
 
 ```css
 @layer components {
@@ -849,19 +849,19 @@ cd signature-k && git add src/components/Footer.tsx && git commit -m "feat(found
 }
 ```
 
-- [ ] **Step 2: Wire into globals.css**
+- [x] **Step 2: Wire into globals.css**
 
 At the top of `signature-k/src/app/globals.css`, right after `@import "tailwindcss";`, add:
 ```css
 @import "./styles/component-tokens.css";
 ```
 
-- [ ] **Step 3: Build**
+- [x] **Step 3: Build**
 
 Run: `cd signature-k && npm run build`
 Expected: builds. (`@layer components` + `color-mix` are valid CSS.)
 
-- [ ] **Step 4: Commit**
+- [x] **Step 4: Commit**
 
 ```bash
 cd signature-k && git add src/styles/component-tokens.css src/app/globals.css && git commit -m "feat(foundation): component tokens + z-index/spacing scale"
@@ -878,7 +878,7 @@ cd signature-k && git add src/styles/component-tokens.css src/app/globals.css &&
 - Consumes: semantic tokens.
 - Produces: identical API `{ variant?: 'primary'|'secondary'|'outline'|'ghost'; size?: 'sm'|'md'|'lg'; fullWidth?: boolean }`. Primary = gold fill, dark text, inner highlight, hover lift 2px, no shine.
 
-- [ ] **Step 1: Rewrite `signature-k/src/components/Button.tsx`**
+- [x] **Step 1: Rewrite `signature-k/src/components/Button.tsx`**
 
 ```tsx
 import React, { ButtonHTMLAttributes, forwardRef } from 'react';
@@ -927,12 +927,12 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
 Button.displayName = 'Button';
 ```
 
-- [ ] **Step 2: Build**
+- [x] **Step 2: Build**
 
 Run: `cd signature-k && npx tsc --noEmit && npm run build`
 Expected: passes.
 
-- [ ] **Step 3: Commit**
+- [x] **Step 3: Commit**
 
 ```bash
 cd signature-k && git add src/components/Button.tsx && git commit -m "feat(foundation): restyled Button primitive (same API)"
@@ -949,7 +949,7 @@ cd signature-k && git add src/components/Button.tsx && git commit -m "feat(found
 - Consumes: semantic tokens.
 - Produces: identical API `{ label: string; error?: string }`. Dark inset surface, label above, gold focus ring, accessible error.
 
-- [ ] **Step 1: Rewrite `signature-k/src/components/Input.tsx`**
+- [x] **Step 1: Rewrite `signature-k/src/components/Input.tsx`**
 
 ```tsx
 import React, { InputHTMLAttributes, forwardRef } from 'react';
@@ -991,12 +991,12 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
 Input.displayName = 'Input';
 ```
 
-- [ ] **Step 2: Build**
+- [x] **Step 2: Build**
 
 Run: `cd signature-k && npx tsc --noEmit && npm run build`
 Expected: passes.
 
-- [ ] **Step 3: Commit**
+- [x] **Step 3: Commit**
 
 ```bash
 cd signature-k && git add src/components/Input.tsx && git commit -m "feat(foundation): restyled Input primitive (same API)"
@@ -1013,7 +1013,7 @@ cd signature-k && git add src/components/Input.tsx && git commit -m "feat(founda
 - Consumes: semantic tokens + `--z-modal`.
 - Produces: identical API `{ isOpen, onClose, title?, children }`. Editorial dark panel, soft backdrop blur, quiet.
 
-- [ ] **Step 1: Rewrite `signature-k/src/components/Modal.tsx`**
+- [x] **Step 1: Rewrite `signature-k/src/components/Modal.tsx`**
 
 ```tsx
 import React, { useEffect } from 'react';
@@ -1084,12 +1084,12 @@ export const Modal: React.FC<ModalProps> = ({ isOpen, onClose, title, children }
 };
 ```
 
-- [ ] **Step 2: Build**
+- [x] **Step 2: Build**
 
 Run: `cd signature-k && npx tsc --noEmit && npm run build`
 Expected: passes.
 
-- [ ] **Step 3: Commit**
+- [x] **Step 3: Commit**
 
 ```bash
 cd signature-k && git add src/components/Modal.tsx && git commit -m "feat(foundation): restyled Modal primitive (same API)"
@@ -1106,7 +1106,7 @@ cd signature-k && git add src/components/Modal.tsx && git commit -m "feat(founda
 - Consumes: semantic tokens.
 - Produces: identical API `{ interactive?: boolean }`. Panel + hairline, restrained radius.
 
-- [ ] **Step 1: Rewrite `signature-k/src/components/Card.tsx`**
+- [x] **Step 1: Rewrite `signature-k/src/components/Card.tsx`**
 
 ```tsx
 import React, { HTMLAttributes, forwardRef } from 'react';
@@ -1135,12 +1135,12 @@ export const Card = forwardRef<HTMLDivElement, CardProps>(
 Card.displayName = 'Card';
 ```
 
-- [ ] **Step 2: Build**
+- [x] **Step 2: Build**
 
 Run: `cd signature-k && npx tsc --noEmit && npm run build`
 Expected: passes.
 
-- [ ] **Step 3: Commit**
+- [x] **Step 3: Commit**
 
 ```bash
 cd signature-k && git add src/components/Card.tsx && git commit -m "feat(foundation): restyled Card primitive (same API)"
@@ -1158,7 +1158,7 @@ cd signature-k && git add src/components/Card.tsx && git commit -m "feat(foundat
 - Consumes: Framer Motion, Lenis.
 - Produces: unchanged APIs. `SmoothScroll` disables Lenis under `prefers-reduced-motion`. `FadeInText` becomes quieter: 16px rise, `--ease-out`, once per viewport, no spring.
 
-- [ ] **Step 1: Rewrite `signature-k/src/components/SmoothScroll.tsx`**
+- [x] **Step 1: Rewrite `signature-k/src/components/SmoothScroll.tsx`**
 
 ```tsx
 "use client";
@@ -1203,7 +1203,7 @@ export default function SmoothScroll({
 }
 ```
 
-- [ ] **Step 2: Rewrite `signature-k/src/components/FadeInText.tsx`**
+- [x] **Step 2: Rewrite `signature-k/src/components/FadeInText.tsx`**
 
 ```tsx
 "use client";
@@ -1251,12 +1251,12 @@ export function FadeInText({ text, className = "" }: { text: string; className?:
 }
 ```
 
-- [ ] **Step 3: Build**
+- [x] **Step 3: Build**
 
 Run: `cd signature-k && npx tsc --noEmit && npm run build`
 Expected: passes.
 
-- [ ] **Step 4: Commit**
+- [x] **Step 4: Commit**
 
 ```bash
 cd signature-k && git add src/components/SmoothScroll.tsx src/components/FadeInText.tsx && git commit -m "feat(foundation): reduced-motion aware smooth scroll + quieter fade reveals"
@@ -1272,7 +1272,7 @@ cd signature-k && git add src/components/SmoothScroll.tsx src/components/FadeInT
 **Interfaces:**
 - Consumes: all Tasks 1–11.
 
-- [ ] **Step 1: Type-check + lint + build**
+- [x] **Step 1: Type-check + lint + build**
 
 Run:
 ```bash
@@ -1283,7 +1283,7 @@ npm run build
 ```
 Expected: all pass with zero errors. (If lint flags `@next/next/no-img-element` or unused vars from the old files, fix those specific lines.)
 
-- [ ] **Step 2: HTTP smoke across all public routes**
+- [x] **Step 2: HTTP smoke across all public routes**
 
 Run:
 ```bash
@@ -1293,12 +1293,12 @@ done
 ```
 Expected: every route `200` (login/admin/customer may render or redirect to auth — accept `200`/`307`/`302`; a `500` is a failure).
 
-- [ ] **Step 3: Visual check on dev server**
+- [x] **Step 3: Visual check on dev server**
 
 Open `http://localhost:3000` and scroll through home, services, portfolio, pricing, footer:
 Expected: header blur/compress + gold underline; footer editorial; logo legible; no horizontal scroll; no console errors; body background is obsidian `#0B0B0B`.
 
-- [ ] **Step 4: Confirm spec scope compliance**
+- [x] **Step 4: Confirm spec scope compliance**
 
 Grep the changed files for forbidden touches:
 Run:
@@ -1308,7 +1308,7 @@ git status --porcelain
 ```
 Expected: only `globals.css`, `layout.tsx`, `ThemeProvider.tsx`, `Logo.tsx`, `Header.tsx`, `Footer.tsx`, `Button.tsx`, `Input.tsx`, `Modal.tsx`, `Card.tsx`, `SmoothScroll.tsx`, `FadeInText.tsx`, `component-tokens.css` changed. No page layout files, no routes, no logic.
 
-- [ ] **Step 5: Final commit (if any stragglers)**
+- [x] **Step 5: Final commit (if any stragglers)**
 
 ```bash
 cd signature-k && git add -A && git commit -m "chore(foundation): finalize Module 1 design foundation" || echo "nothing to commit"
