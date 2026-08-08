@@ -33,7 +33,7 @@
 **Interfaces:**
 - Produces: SQL that creates table `public.faqs` with columns `id UUID PK`, `question TEXT NOT NULL`, `answer TEXT NOT NULL`, `display_order INT`, `is_published BOOL DEFAULT false`, `created_at TIMESTAMPTZ DEFAULT now()`. RLS policies: public SELECT on `is_published = true`; admin INSERT/UPDATE/DELETE via `public.get_user_role() = 'admin'`.
 
-- [ ] **Step 1: Create the migration file**
+- [x] **Step 1: Create the migration file**
 
 Create `signature-k/supabase/migrations/003_faqs.sql`:
 
@@ -79,12 +79,12 @@ CREATE POLICY faqs_delete ON public.faqs
   );
 ```
 
-- [ ] **Step 2: Sanity-check the migration file**
+- [x] **Step 2: Sanity-check the migration file**
 
 Run: `grep -c "CREATE POLICY" supabase/migrations/003_faqs.sql`
 Expected: `4` (one per CRUD operation).
 
-- [ ] **Step 3: Commit**
+- [x] **Step 3: Commit**
 
 ```bash
 git add supabase/migrations/003_faqs.sql
@@ -103,7 +103,7 @@ git commit -m "feat: add faqs table with RLS (migration 003)"
 - Consumes: `createClient` from `@/lib/supabase/server`, errors from `@/lib/utils/errors`.
 - Produces: `GET /api/admin/faqs` → `{ success, data: FaqRow[] }`; `POST /api/admin/faqs` → 201 `{ success, data: FaqRow }`; `PATCH /api/admin/faqs/[id]` → `{ success, data: FaqRow }`; `DELETE /api/admin/faqs/[id]` → `{ success, data: { message } }`.
 
-- [ ] **Step 1: Create the collection route**
+- [x] **Step 1: Create the collection route**
 
 Create `signature-k/src/app/api/admin/faqs/route.ts` (mirrors `src/app/api/admin/testimonials/route.ts`):
 
@@ -146,7 +146,7 @@ export async function POST(request: NextRequest) {
 }
 ```
 
-- [ ] **Step 2: Create the [id] route**
+- [x] **Step 2: Create the [id] route**
 
 Create `signature-k/src/app/api/admin/faqs/[id]/route.ts`:
 
@@ -192,12 +192,12 @@ export async function DELETE(request: NextRequest, { params }: { params: Promise
 }
 ```
 
-- [ ] **Step 3: Type-check**
+- [x] **Step 3: Type-check**
 
 Run: `npx tsc --noEmit`
 Expected: no errors. Exit code 0.
 
-- [ ] **Step 4: Commit**
+- [x] **Step 4: Commit**
 
 ```bash
 git add src/app/api/admin/faqs
@@ -218,7 +218,7 @@ git commit -m "feat: add admin FAQ CRUD API routes"
 - Consumes: nothing external (uses `createClient` + `handleApiError`). RLS handles the `is_published` filter.
 - Produces: `GET /api/faqs` → `{ success, data: FaqRow[] }` (published, ordered by display_order); `GET /api/testimonials` → `{ success, data: TestimonialRow[] }` (published); `GET /api/blog_posts` → `{ success, data: BlogPostRow[] }` (published, `published_at` desc); `GET /api/blog_posts/[slug]` → `{ success, data: BlogPostRow }`.
 
-- [ ] **Step 1: Create the public FAQ route**
+- [x] **Step 1: Create the public FAQ route**
 
 Create `signature-k/src/app/api/faqs/route.ts`:
 
@@ -243,7 +243,7 @@ export async function GET() {
 }
 ```
 
-- [ ] **Step 2: Create the public testimonials route**
+- [x] **Step 2: Create the public testimonials route**
 
 Create `signature-k/src/app/api/testimonials/route.ts`:
 
@@ -268,7 +268,7 @@ export async function GET() {
 }
 ```
 
-- [ ] **Step 3: Create the public blog list route**
+- [x] **Step 3: Create the public blog list route**
 
 Create `signature-k/src/app/api/blog_posts/route.ts`:
 
@@ -293,7 +293,7 @@ export async function GET() {
 }
 ```
 
-- [ ] **Step 4: Create the public blog single-post route**
+- [x] **Step 4: Create the public blog single-post route**
 
 Create `signature-k/src/app/api/blog_posts/[slug]/route.ts`:
 
@@ -320,12 +320,12 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
 }
 ```
 
-- [ ] **Step 5: Type-check**
+- [x] **Step 5: Type-check**
 
 Run: `npx tsc --noEmit`
 Expected: no errors.
 
-- [ ] **Step 6: Commit**
+- [x] **Step 6: Commit**
 
 ```bash
 git add src/app/api/faqs src/app/api/testimonials src/app/api/blog_posts
@@ -343,7 +343,7 @@ git commit -m "feat: add public faqs, testimonials, and blog_posts API routes"
 - Consumes: `apiFetch` from `./http` (already imported at top of file).
 - Produces: `interface FaqItem { id: string; question: string; answer: string; display_order: number | null; is_published: boolean; }`, `interface FaqInput { question: string; answer: string; display_order?: number | null; is_published?: boolean; }`, and functions `listFaqs(): Promise<FaqItem[]>`, `createFaq(input: FaqInput): Promise<FaqItem>`, `updateFaq(id: string, input: Partial<FaqInput>): Promise<FaqItem>`, `removeFaq(id: string): Promise<void>`.
 
-- [ ] **Step 1: Append the FAQ helpers**
+- [x] **Step 1: Append the FAQ helpers**
 
 Append to `signature-k/src/lib/api/admin.ts` (note: there is currently an empty `/* FAQ */` section header at the bottom of the file from the earlier cleanup — replace that leftover header block with this):
 
@@ -389,17 +389,17 @@ export async function removeFaq(id: string): Promise<void> {
 
 Note: if the file still contains the old `/* FAQ */` comment header with nothing after it, replace that whole block. Verify there is exactly one `FaqItem`/`listFaqs` definition after editing (the no-op stub from cleanup was already removed).
 
-- [ ] **Step 2: Verify no duplicate definitions**
+- [x] **Step 2: Verify no duplicate definitions**
 
 Run: `grep -c "export async function listFaqs" src/lib/api/admin.ts`
 Expected: `1`
 
-- [ ] **Step 3: Type-check**
+- [x] **Step 3: Type-check**
 
 Run: `npx tsc --noEmit`
 Expected: no errors.
 
-- [ ] **Step 4: Commit**
+- [x] **Step 4: Commit**
 
 ```bash
 git add src/lib/api/admin.ts
@@ -417,7 +417,7 @@ git commit -m "feat: add FAQ admin client helpers"
 - Consumes: `listFaqs`, `createFaq`, `updateFaq`, `removeFaq`, `type FaqItem`, `type FaqInput` from `@/lib/api/admin` (Task 4).
 - Produces: a client page at `/admin/cms/faq` that lists FAQs, adds/edits via an inline form, toggles `is_published`, and deletes — following the exact CRUD pattern of `src/app/admin/cms/blog/page.tsx`.
 
-- [ ] **Step 1: Create the FAQ admin page**
+- [x] **Step 1: Create the FAQ admin page**
 
 Create `signature-k/src/app/admin/cms/faq/page.tsx`:
 
@@ -714,7 +714,7 @@ export default function AdminFaqPage() {
 }
 ```
 
-- [ ] **Step 2: Re-add the FAQ card to the CMS index**
+- [x] **Step 2: Re-add the FAQ card to the CMS index**
 
 Modify `signature-k/src/app/admin/cms/page.tsx` — re-add the FAQ section link to the `SECTIONS` array (it was removed during cleanup). The new section entry:
 
@@ -730,17 +730,17 @@ Modify `signature-k/src/app/admin/cms/page.tsx` — re-add the FAQ section link 
 
 Also restore the `HelpCircle` import in that file's `lucide-react` import line.
 
-- [ ] **Step 3: Type-check**
+- [x] **Step 3: Type-check**
 
 Run: `npx tsc --noEmit`
 Expected: no errors.
 
-- [ ] **Step 4: Lint**
+- [x] **Step 4: Lint**
 
 Run: `npm run lint`
 Expected: no errors.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add src/app/admin/cms/faq src/app/admin/cms/page.tsx
@@ -758,7 +758,7 @@ git commit -m "feat: add admin FAQ CMS page"
 - Consumes: `apiGet` from `@/lib/api/http`, and a `BlogPostRow` type defined inline (id, title, slug, excerpt, content, cover_image, is_published, published_at, created_at). `formatDate`-style formatting is defined inline in the page.
 - Produces: a client page at `/blog` listing published posts as cards linking to `/blog/[slug]`.
 
-- [ ] **Step 1: Create the blog listing page**
+- [x] **Step 1: Create the blog listing page**
 
 Create `signature-k/src/app/(main)/blog/page.tsx`:
 
@@ -889,12 +889,12 @@ export default function BlogPage() {
 }
 ```
 
-- [ ] **Step 2: Type-check**
+- [x] **Step 2: Type-check**
 
 Run: `npx tsc --noEmit`
 Expected: no errors.
 
-- [ ] **Step 3: Commit**
+- [x] **Step 3: Commit**
 
 ```bash
 git add "src/app/(main)/blog"
@@ -912,7 +912,7 @@ git commit -m "feat: add public blog listing page"
 - Consumes: `apiGet` from `@/lib/api/http`, `useParams` from `next/navigation` for the slug, and the same `BlogPostRow` shape (re-declared inline).
 - Produces: a client page at `/blog/[slug]` rendering the full post.
 
-- [ ] **Step 1: Create the blog detail page**
+- [x] **Step 1: Create the blog detail page**
 
 Create `signature-k/src/app/(main)/blog/[slug]/page.tsx`:
 
@@ -1028,12 +1028,12 @@ export default function BlogPostPage() {
 }
 ```
 
-- [ ] **Step 2: Type-check**
+- [x] **Step 2: Type-check**
 
 Run: `npx tsc --noEmit`
 Expected: no errors.
 
-- [ ] **Step 3: Commit**
+- [x] **Step 3: Commit**
 
 ```bash
 git add "src/app/(main)/blog/[slug]"
@@ -1051,7 +1051,7 @@ git commit -m "feat: add public blog detail page"
 - Consumes: `apiGet` from `@/lib/api/http`; `PortfolioItem` shape from `@/lib/api/portfolio` (id, title, category, description, image_url, is_public, is_featured, display_order).
 - Produces: a client page at `/gallery` showing a fullscreen lightbox/slideshow over featured portfolio items.
 
-- [ ] **Step 1: Create the gallery page**
+- [x] **Step 1: Create the gallery page**
 
 Create `signature-k/src/app/(main)/gallery/page.tsx`:
 
@@ -1224,17 +1224,17 @@ export default function GalleryPage() {
 
 (The imports above only pull `getPortfolioItems` + `PortfolioItem` from `@/lib/api/portfolio` — no `apiGet` import. Use `getPortfolioItems()` as shown.)
 
-- [ ] **Step 2: Type-check**
+- [x] **Step 2: Type-check**
 
 Run: `npx tsc --noEmit`
 Expected: no errors.
 
-- [ ] **Step 3: Lint**
+- [x] **Step 3: Lint**
 
 Run: `npm run lint`
 Expected: no unused-import errors.
 
-- [ ] **Step 4: Commit**
+- [x] **Step 4: Commit**
 
 ```bash
 git add "src/app/(main)/gallery"
@@ -1252,7 +1252,7 @@ git commit -m "feat: add public gallery page with fullscreen lightbox"
 - Consumes: `apiGet` from `@/lib/api/http`; inline `TestimonialRow` and `FaqRow` types; `formatDate`-style inline formatting.
 - Produces: a client page at `/testimonials` with testimonial cards + an FAQ accordion.
 
-- [ ] **Step 1: Create the testimonials/FAQ page**
+- [x] **Step 1: Create the testimonials/FAQ page**
 
 Create `signature-k/src/app/(main)/testimonials/page.tsx`:
 
@@ -1423,17 +1423,17 @@ export default function TestimonialsPage() {
 }
 ```
 
-- [ ] **Step 2: Type-check**
+- [x] **Step 2: Type-check**
 
 Run: `npx tsc --noEmit`
 Expected: no errors.
 
-- [ ] **Step 3: Lint**
+- [x] **Step 3: Lint**
 
 Run: `npm run lint`
 Expected: no errors.
 
-- [ ] **Step 4: Commit**
+- [x] **Step 4: Commit**
 
 ```bash
 git add "src/app/(main)/testimonials"
@@ -1451,7 +1451,7 @@ git commit -m "feat: add public testimonials/FAQ page"
 - Consumes: nothing new.
 - Produces: nav links for `/blog`, `/gallery`, `/testimonials` added to the desktop nav, matching the existing style.
 
-- [ ] **Step 1: Add the three nav links**
+- [x] **Step 1: Add the three nav links**
 
 In `signature-k/src/components/Header.tsx`, inside the desktop `<nav>` (the `<Link>` list from "home" to "contact"), insert three links after "contact" (keeping the same className pattern):
 
@@ -1461,12 +1461,12 @@ In `signature-k/src/components/Header.tsx`, inside the desktop `<nav>` (the `<Li
           <Link href="/testimonials" className="hover:text-brandGold transition-colors border-b border-transparent hover:border-brandGold pb-1">testimonials</Link>
 ```
 
-- [ ] **Step 2: Type-check**
+- [x] **Step 2: Type-check**
 
 Run: `npx tsc --noEmit`
 Expected: no errors.
 
-- [ ] **Step 3: Commit**
+- [x] **Step 3: Commit**
 
 ```bash
 git add src/components/Header.tsx
@@ -1485,7 +1485,7 @@ git commit -m "feat: add blog, gallery, and testimonials links to header nav"
 - Consumes: pricing page's existing `tier`, `collection`, `finish`, `size`, `sheetCount`, `estimatedTotal` state.
 - Produces: the CTA becomes `/upload?tier=...&collection=...&finish=...&size=...&sheets=...`; upload page reads these via `useSearchParams` and pre-fills `designTier`, `printCollection`, `finish`, `sizeTier`, `sheetCount` (authenticated) or folds them into the guest enquiry message.
 
-- [ ] **Step 1: Update the pricing CTA**
+- [x] **Step 1: Update the pricing CTA**
 
 In `signature-k/src/app/(main)/pricing/page.tsx`, the CTA at the bottom is:
 
@@ -1508,7 +1508,7 @@ Replace it so the link only shows when `estimatedTotal !== null` and carries the
             )}
 ```
 
-- [ ] **Step 2: Update the upload page to read pre-fill params**
+- [x] **Step 2: Update the upload page to read pre-fill params**
 
 In `signature-k/src/app/(main)/upload/page.tsx`:
 
@@ -1569,17 +1569,17 @@ with a version that appends the pre-filled quote configuration (when present):
           .join("\n");
 ```
 
-- [ ] **Step 3: Type-check**
+- [x] **Step 3: Type-check**
 
 Run: `npx tsc --noEmit`
 Expected: no errors. (If the page is now used inside a `<Suspense>` boundary requirement triggers, wrap the default export in `<Suspense>` as `next/navigation` requires — follow the pattern in the old `(auth)/login` page. Add `import { Suspense } from "react"` if needed.)
 
-- [ ] **Step 4: Lint**
+- [x] **Step 4: Lint**
 
 Run: `npm run lint`
 Expected: no errors.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add "src/app/(main)/pricing/page.tsx" "src/app/(main)/upload/page.tsx"
@@ -1597,7 +1597,7 @@ git commit -m "feat: carry pricing estimate into upload flow as pre-fill"
 - Consumes: the existing `authStatus`, all existing form state, `useSearchParams` pre-fill from Task 11.
 - Produces: distinct headings + an auth-aware banner based on `authStatus`, with the guest flow labeled "Request a Quote" and the authenticated flow labeled "Start an Order".
 
-- [ ] **Step 1: Branch the page heading and copy by auth state**
+- [x] **Step 1: Branch the page heading and copy by auth state**
 
 In `signature-k/src/app/(main)/upload/page.tsx`, replace the static header block:
 
@@ -1645,22 +1645,22 @@ with an auth-aware version:
 
 Ensure `Link` is imported from `next/link` (it is not currently in the upload page imports — add it).
 
-- [ ] **Step 2: Type-check**
+- [x] **Step 2: Type-check**
 
 Run: `npx tsc --noEmit`
 Expected: no errors.
 
-- [ ] **Step 3: Lint**
+- [x] **Step 3: Lint**
 
 Run: `npm run lint`
 Expected: no errors.
 
-- [ ] **Step 4: Full build**
+- [x] **Step 4: Full build**
 
 Run: `npm run build`
 Expected: succeeds, all routes compile.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add "src/app/(main)/upload/page.tsx"

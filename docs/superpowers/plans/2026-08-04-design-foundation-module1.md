@@ -31,7 +31,7 @@
 **Interfaces:**
 - Produces: `--color-*` raw pigments + `--color-brand*` literal legacy aliases (usable as `bg-obsidian`, `bg-brandBg`, etc.); semantic tokens (`--color-background/foreground/surface-0..4/surface-overlay/primary/on-primary/accent/muted/border/ring/success/warning/error`) defined on `:root, .dark` and overridden on `.light`; `@theme inline` mapping so utilities like `bg-surface-1`/`text-foreground` work and flip with theme; spacing/radius/shadow/easing/duration/z-index tokens. Components' direct `var(--color-background)` refs resolve.
 
-- [ ] **Step 1: Rewrite `signature-k/src/app/globals.css`**
+- [x] **Step 1: Rewrite `signature-k/src/app/globals.css`**
 
 ```css
 @import "tailwindcss";
@@ -204,17 +204,17 @@ body {
 }
 ```
 
-- [ ] **Step 2: Verify it compiles**
+- [x] **Step 2: Verify it compiles**
 
 Run: `cd signature-k && npm run build`
 Expected: build completes; no CSS/Tailwind errors. (A Tailwind `@theme`/`@custom-variant` syntax error fails here.)
 
-- [ ] **Step 3: Verify legacy pages still render**
+- [x] **Step 3: Verify legacy pages still render**
 
 Run: `curl -s -o /dev/null -w "%{http_code}\n" http://localhost:3000/` (dev server already running)
 Expected: `200`. Spot-check one brand-heavy route: `http://localhost:3000/services` → `200`.
 
-- [ ] **Step 4: Commit**
+- [x] **Step 4: Commit**
 
 ```bash
 cd signature-k && git add src/app/globals.css && git commit -m "feat(foundation): canonical token layer (dark+light, semantic, legacy aliases)"

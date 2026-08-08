@@ -1,0 +1,6 @@
+# Claude Code — local-only tooling state (skills, settings, worktrees)
+.claude/
+.superpowers/
+
+# Local runtime logs
+signature-k/dev.log
