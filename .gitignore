@@ -3,4 +3,4 @@
 .superpowers/
 
 # Local runtime logs
-signature-k/dev.log
+signature-k/dev.logsignature-k/.dev.pid
