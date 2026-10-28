@@ -2,14 +2,13 @@
 
 ```bash
 git clone <repo-url>
-cd signature-k
+cd signatureK/signature-k
 npm install
 cp .env.example .env.local   # fill in real values
 npm run dev
 ```
 
 Requires Node.js 18+. Supabase project must be created and schema migrated (see `19_Database_Schema.md`) before first run.
-
 
 ---
 

@@ -26,9 +26,9 @@ export function authorizeResource(user: User, resource: Resource): boolean {
   if (userLevel < requiredLevel) return false;
 
   // Permission-based check
-  if (resource.requiredPermissions && user.permissions) {
+  if (resource.requiredPermissions) {
     const hasAllPermissions = resource.requiredPermissions.every(perm =>
-      user.permissions.includes(perm)
+      user.permissions?.includes(perm) ?? false
     );
     if (!hasAllPermissions) return false;
   }
