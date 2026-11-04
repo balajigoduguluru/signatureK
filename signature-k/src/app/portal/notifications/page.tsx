@@ -17,7 +17,7 @@ const TYPE_LABELS: Record<NotificationType, string> = {
 
 type Filter = "all" | "unread";
 
-export default function CustomerNotificationsPage() {
+export default function PortalNotificationsPage() {
   const [notifications, setNotifications] = useState<Notification[] | null>(
     null
   );
@@ -87,9 +87,7 @@ export default function CustomerNotificationsPage() {
     setMarkAllLoading(true);
     setError(null);
     try {
-      await Promise.all(
-        unread.map((n) => markNotificationRead(n.id))
-      );
+      await Promise.all(unread.map((n) => markNotificationRead(n.id)));
       setNotifications((prev) =>
         (prev ?? []).map((n) => ({ ...n, is_read: true }))
       );
@@ -181,9 +179,7 @@ export default function CustomerNotificationsPage() {
                     }}
                     className="mt-1.5 w-3 h-3 rounded-full shrink-0 border transition-colors cursor-pointer disabled:cursor-default"
                     aria-label={
-                      notification.is_read
-                        ? "Read"
-                        : "Mark as read"
+                      notification.is_read ? "Read" : "Mark as read"
                     }
                     disabled={notification.is_read || isMarking}
                     style={

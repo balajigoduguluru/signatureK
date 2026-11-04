@@ -20,7 +20,7 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
 
     const supabase = await createClient();
 
-    const { error } = await supabase.auth.exchangeCodeForSession(code);
+    const { error, data } = await supabase.auth.exchangeCodeForSession(code);
 
     if (error) {
       const redirectUrl = new URL('/portal/login', origin);
@@ -32,8 +32,21 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
       return NextResponse.redirect(redirectUrl);
     }
 
-    // Successful authentication — redirect to the admin dashboard
-    return NextResponse.redirect(new URL('/admin', origin));
+    // Successful authentication — redirect based on user role
+    const userId = data.user?.id;
+    if (userId) {
+      const { data: profile } = await supabase
+        .from('users')
+        .select('role')
+        .eq('id', userId)
+        .single();
+
+      if (profile?.role === 'admin') {
+        return NextResponse.redirect(new URL('/admin', origin));
+      }
+    }
+
+    return NextResponse.redirect(new URL('/portal', origin));
   } catch {
     const origin = request.nextUrl.origin;
     const redirectUrl = new URL('/portal/login', origin);

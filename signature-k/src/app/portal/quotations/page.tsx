@@ -99,7 +99,7 @@ function OrderTimeline({ status }: { status: OrderStatus }) {
   );
 }
 
-export default function CustomerQuotationsPage() {
+export default function PortalQuotationsPage() {
   const [orders, setOrders] = useState<Order[] | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -170,7 +170,7 @@ export default function CustomerQuotationsPage() {
             You have no orders yet, so there are no quotations to show.
           </p>
           <Link
-            href="/customer/orders"
+            href="/portal/orders"
             className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-brandGold text-black font-sans text-sm font-semibold hover:bg-brandGoldHover transition-colors"
           >
             <ShoppingBag className="w-4 h-4" />

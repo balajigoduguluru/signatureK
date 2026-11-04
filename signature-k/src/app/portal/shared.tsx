@@ -11,12 +11,12 @@ import {
 } from "lucide-react";
 import type { OrderStatus } from "@/types/enums";
 
-export const NAV_ITEMS = [
-  { href: "/customer/dashboard", label: "Dashboard", icon: LayoutDashboard },
-  { href: "/customer/orders", label: "Orders", icon: ShoppingBag },
-  { href: "/customer/quotations", label: "Quotations", icon: FileText },
-  { href: "/customer/notifications", label: "Notifications", icon: Bell },
-  { href: "/customer/profile", label: "Profile", icon: User },
+export const PORTAL_NAV_ITEMS = [
+  { href: "/portal/dashboard", label: "Dashboard", icon: LayoutDashboard },
+  { href: "/portal/orders", label: "Orders", icon: ShoppingBag },
+  { href: "/portal/quotations", label: "Quotations", icon: FileText },
+  { href: "/portal/notifications", label: "Notifications", icon: Bell },
+  { href: "/portal/profile", label: "Profile", icon: User },
 ] as const;
 
 export const STATUS_LABELS: Record<OrderStatus, string> = {
@@ -56,18 +56,18 @@ export function formatDate(
   });
 }
 
-export function CustomerNav() {
+export function PortalNav() {
   const pathname = usePathname();
   return (
     <header className="sticky top-0 z-40 border-b border-brandBorder bg-brandBg/90 backdrop-blur">
       <div className="max-w-6xl mx-auto px-6 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-        <Link href="/customer/dashboard" className="shrink-0">
+        <Link href="/portal/dashboard" className="shrink-0">
           <span className="font-serif text-lg tracking-wide text-brandDark">
             SIGNATURE <span className="text-brandGold">K</span>
           </span>
         </Link>
         <nav className="flex items-center gap-1 overflow-x-auto">
-          {NAV_ITEMS.map((item) => {
+          {PORTAL_NAV_ITEMS.map((item) => {
             const isActive = item.href === pathname;
             return (
               <Link

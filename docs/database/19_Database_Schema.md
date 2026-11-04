@@ -3,9 +3,9 @@
 ## Core Tables
 
 - **users**
-  - id, email, role (admin, customer), name, phone, address, avatar_url, created_at
+  - id, email, role (admin, client), name, phone, address, avatar_url, created_at
 - **orders**
-  - id, order_code (SKM1001), customer_id, status, design_tier, print_collection, size_tier, sheet_count, drive_link, drive_access_ok, designer_name, revisions_used, revisions_included, created_at, updated_at
+  - id, order_code (SKM1001), photographer_id, status, design_tier, print_collection, size_tier, sheet_count, drive_link, drive_access_ok, designer_name, revisions_used, revisions_included, created_at, updated_at
 - **pricing**
   - id, tier, collection, finish, size, rate
 - **quotations**
