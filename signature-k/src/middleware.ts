@@ -1,45 +1,58 @@
 import { NextResponse, type NextRequest } from 'next/server'
 
+import { applySecurityHeaders } from '@/lib/security/headers'
+import { createRateLimiter } from '@/lib/security/rateLimit'
 import { updateSession } from '@/lib/supabase/middleware'
 
+const apiLimiter = createRateLimiter({ windowMs: 60_000, max: 100 })
+const authLimiter = createRateLimiter({ windowMs: 60_000, max: 10 })
+
 export async function middleware(request: NextRequest) {
-  const isAdminPath = request.nextUrl.pathname.startsWith('/admin')
-  const isPortalPath = request.nextUrl.pathname.startsWith('/portal')
-  const isLoginPage = request.nextUrl.pathname === '/portal/login'
+  const path = request.nextUrl.pathname
+  const isAdminPath = path.startsWith('/admin')
+  const isLoginPage = path === '/portal/login'
 
   // Validate (and refresh) the real Supabase session from the request cookies.
   const { supabaseResponse, user } = await updateSession(request)
+  applySecurityHeaders(supabaseResponse.headers)
 
-  // 1. Protect admin routes — unauthenticated users are sent to the portal login.
   if (isAdminPath && !user) {
     const url = request.nextUrl.clone()
     url.pathname = '/portal/login'
     url.search = ''
-    return NextResponse.redirect(url)
+    const response = NextResponse.redirect(url)
+    applySecurityHeaders(response.headers)
+    return response
   }
 
-  // 2. Protect portal routes — unauthenticated users are sent to the portal login.
-  if (isPortalPath && !isLoginPage && !user) {
-    const url = request.nextUrl.clone()
-    url.pathname = '/portal/login'
-    url.search = ''
-    return NextResponse.redirect(url)
-  }
-
-  // 3. Redirect authenticated users away from the portal login page.
   if (isLoginPage && user) {
     const url = request.nextUrl.clone()
     // Role-based redirect handled by login action; here just go to /portal
     url.pathname = '/portal'
     url.search = ''
-    return NextResponse.redirect(url)
+    const response = NextResponse.redirect(url)
+    applySecurityHeaders(response.headers)
+    return response
   }
 
-  // Carry refreshed session cookies set by updateSession.
+  if (path.startsWith('/api/')) {
+    const limit = path.startsWith('/api/auth/') ? authLimiter : apiLimiter
+    const { headers, response } = limit(request)
+    headers.forEach((value, name) => supabaseResponse.headers.set(name, value))
+
+    if (response) {
+      applySecurityHeaders(response.headers)
+      return response
+    }
+  }
+
   return supabaseResponse
 }
 
 export const config = {
-  // Only run the proxy on routes that require an auth decision.
-  matcher: ['/admin/:path*', '/portal/:path*', '/portal/login'],
+  matcher: [
+    '/admin/:path*',
+    '/portal/login',
+    '/api/:path*',
+  ],
 }

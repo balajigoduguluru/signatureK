@@ -1,6 +1,22 @@
-# Claude Code — local-only tooling state (skills, settings, worktrees)
+# Dependencies
+/node_modules/
+/signature-k/node_modules/
+
+# Local tooling and worktrees
 .claude/
 .superpowers/
+.worktrees/
 
-# Local runtime logs
-signature-k/dev.logsignature-k/.dev.pid
+# Local copies and backups
+/signature-k-temp/
+/backup_root_*/
+/temp_root_configs/
+
+# Runtime state and logs
+*.pid
+*.log
+
+# Root-level generated package artifacts (the app package lives in signature-k/)
+/package-lock.json
+/tailwind.config.js
+/vitest.config.js
