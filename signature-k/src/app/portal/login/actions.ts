@@ -14,7 +14,7 @@ export async function loginAction(formData: FormData) {
 
   const supabase = await createClient();
 
-  const { error } = await supabase.auth.signInWithPassword({
+  const { error, data } = await supabase.auth.signInWithPassword({
     email,
     password,
   });
@@ -23,5 +23,22 @@ export async function loginAction(formData: FormData) {
     return { error: "Invalid email or password." };
   }
 
-  redirect("/admin");
+  const userId = data.user?.id;
+  if (!userId) {
+    return { error: "Authentication succeeded but no user session found." };
+  }
+
+  // Fetch the user's profile to determine their role for redirect
+  const { data: profile } = await supabase
+    .from("users")
+    .select("role")
+    .eq("id", userId)
+    .single();
+
+  // Role-based redirect: admin → /admin, client → /portal
+  if (profile?.role === "admin") {
+    redirect("/admin");
+  }
+
+  redirect("/portal");
 }

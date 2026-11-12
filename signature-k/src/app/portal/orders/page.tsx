@@ -311,12 +311,7 @@ function NewOrderForm({ onCreated }: { onCreated: () => void }) {
           )}
         </FormField>
 
-        <FormField
-          label="Finish"
-          htmlFor="finish"
-          required
-          error={fieldErrors.finish}
-        >
+        <FormField label="Finish" htmlFor="finish" required error={fieldErrors.finish}>
           <select
             id="finish"
             value={form.finish}
@@ -335,12 +330,7 @@ function NewOrderForm({ onCreated }: { onCreated: () => void }) {
           </select>
         </FormField>
 
-        <FormField
-          label="Size"
-          htmlFor="size_tier"
-          required
-          error={fieldErrors.size_tier}
-        >
+        <FormField label="Size" htmlFor="size_tier" required error={fieldErrors.size_tier}>
           <select
             id="size_tier"
             value={form.size_tier}
@@ -698,7 +688,7 @@ function OrderDetailModal({
 /* Page                                                                */
 /* ------------------------------------------------------------------ */
 
-export default function CustomerOrdersPage() {
+export default function PortalOrdersPage() {
   const [orders, setOrders] = useState<Order[] | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);

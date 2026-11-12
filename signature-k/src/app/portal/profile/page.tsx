@@ -32,7 +32,7 @@ function DetailRow({
   );
 }
 
-export default function CustomerProfilePage() {
+export default function PortalProfilePage() {
   const [user, setUser] = useState<UserProfile | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -99,7 +99,7 @@ export default function CustomerProfilePage() {
                 <DetailRow label="Phone" value={user.phone ?? "Not provided"} />
                 <DetailRow
                   label="Role"
-                  value={user.role === "photographer" ? "Photographer" : user.role}
+                  value={user.role === "client" ? "Client" : user.role}
                 />
                 <DetailRow
                   label="Member since"
@@ -127,21 +127,21 @@ export default function CustomerProfilePage() {
 
             <div className="mt-8 flex flex-col sm:flex-row gap-3">
               <Link
-                href="/customer/orders"
+                href="/portal/orders"
                 className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-lg bg-brandGold text-black font-sans text-sm font-semibold hover:bg-brandGoldHover transition-colors"
               >
                 <ShoppingBag className="w-4 h-4" />
                 View my orders
               </Link>
               <Link
-                href="/customer/notifications"
+                href="/portal/notifications"
                 className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-lg border border-brandBorder text-brandDark font-sans text-sm font-medium hover:border-brandGold hover:text-brandGold transition-colors"
               >
                 <Bell className="w-4 h-4" />
                 Notifications
               </Link>
               <Link
-                href="/customer/dashboard"
+                href="/portal/dashboard"
                 className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-lg border border-brandBorder text-brandDark font-sans text-sm font-medium hover:border-brandGold hover:text-brandGold transition-colors"
               >
                 <LayoutDashboard className="w-4 h-4" />

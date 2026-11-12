@@ -65,7 +65,7 @@ function KpiCard({
   );
 }
 
-export default function CustomerDashboardPage() {
+export default function PortalDashboardPage() {
   const [data, setData] = useState<DashboardData | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -170,7 +170,7 @@ export default function CustomerDashboardPage() {
                 Recent Orders
               </h2>
               <Link
-                href="/customer/orders"
+                href="/portal/orders"
                 className="font-sans text-sm text-brandGold hover:text-brandGoldHover transition-colors"
               >
                 View all
@@ -183,7 +183,7 @@ export default function CustomerDashboardPage() {
                   You haven&apos;t placed any orders yet.
                 </p>
                 <Link
-                  href="/customer/orders"
+                  href="/portal/orders"
                   className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-brandGold text-black font-sans text-sm font-semibold hover:bg-brandGoldHover transition-colors"
                 >
                   Place your first order
@@ -216,7 +216,7 @@ export default function CustomerDashboardPage() {
                       >
                         <td className="px-6 py-4">
                           <Link
-                            href="/customer/orders"
+                            href="/portal/orders"
                             className="font-sans text-sm text-brandDark hover:text-brandGold transition-colors"
                           >
                             {order.order_code}
@@ -250,7 +250,7 @@ export default function CustomerDashboardPage() {
                 Notifications
               </h2>
               <Link
-                href="/customer/notifications"
+                href="/portal/notifications"
                 className="font-sans text-sm text-brandGold hover:text-brandGoldHover transition-colors"
               >
                 View all

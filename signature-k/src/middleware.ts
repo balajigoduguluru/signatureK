@@ -27,7 +27,8 @@ export async function middleware(request: NextRequest) {
 
   if (isLoginPage && user) {
     const url = request.nextUrl.clone()
-    url.pathname = '/admin'
+    // Role-based redirect handled by login action; here just go to /portal
+    url.pathname = '/portal'
     url.search = ''
     const response = NextResponse.redirect(url)
     applySecurityHeaders(response.headers)

@@ -6,7 +6,7 @@ import { getUsers, formatDateTime, type AdminUser } from "@/lib/api/admin-ops";
 
 const ROLE_BADGE_CLASSES: Record<AdminUser["role"], string> = {
   admin: "bg-brandGold/15 text-brandGold border border-brandGold/30",
-  photographer: "bg-gray-100 text-gray-700 border border-gray-200",
+  client: "bg-gray-100 text-gray-700 border border-gray-200",
 };
 
 export default function AdminCustomersPage() {
