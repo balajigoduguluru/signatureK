@@ -1,4 +1,7 @@
 import { NextResponse } from 'next/server';
+import { logger } from '@/lib/observability/logger';
+import { getRequestId } from '@/lib/observability/context';
+import { captureServerException } from '@/lib/observability/sentryNode';
 
 export class AppError extends Error {
   statusCode: number;
@@ -37,17 +40,50 @@ export class NotFoundError extends AppError {
   }
 }
 
-export function handleApiError(error: unknown) {
+export class RateLimitError extends AppError {
+  constructor(message: string = 'Too many requests') {
+    super(message, 429, 'RATE_LIMIT_ERROR');
+  }
+}
+
+export function handleApiError(error: unknown, requestId?: string): NextResponse {
+  const correlationId = requestId ?? getRequestId();
+  const headers = new Headers();
+  if (correlationId) {
+    headers.set('X-Request-ID', correlationId);
+  }
+
   if (error instanceof AppError) {
+    logger.warn(
+      {
+        event: 'api.app_error',
+        code: error.code,
+        statusCode: error.statusCode,
+        message: error.message,
+      },
+      error.message
+    );
+    if (error.statusCode >= 500) {
+      captureServerException(error, { statusCode: error.statusCode });
+    }
     return NextResponse.json(
-      { success: false, error: error.message },
-      { status: error.statusCode }
+      {
+        success: false,
+        error: error.message,
+        ...(correlationId ? { requestId: correlationId } : {}),
+      },
+      { status: error.statusCode, headers }
     );
   }
-  
-  console.error('API Error:', error);
+
+  captureServerException(error, { statusCode: 500 });
+  logger.error({ event: 'api.unhandled_error', err: error }, 'Unhandled API error');
   return NextResponse.json(
-    { success: false, error: 'Internal server error' },
-    { status: 500 }
+    {
+      success: false,
+      error: 'Internal server error',
+      ...(correlationId ? { requestId: correlationId } : {}),
+    },
+    { status: 500, headers }
   );
 }

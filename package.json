@@ -1,0 +1,33 @@
+{
+  "name": "signature-k-root",
+  "private": true,
+  "workspaces": [
+    "signature-k"
+  ],
+  "scripts": {
+    "dev": "npm run dev --workspace=signature-k",
+    "build": "npm run build --workspace=signature-k",
+    "start": "npm run start --workspace=signature-k",
+    "lint": "npm run lint --workspace=signature-k",
+    "typecheck": "npm run typecheck --workspace=signature-k",
+    "test": "npm run test --workspace=signature-k",
+    "test:coverage": "npm run test:coverage --workspace=signature-k",
+    "test:e2e": "npm run test:e2e --workspace=signature-k"
+  },
+  "dependencies": {
+    "@hookform/resolvers": "^7.0.21",
+    "@sentry/nextjs": "^11.27.0",
+    "@tanstack/react-query": "^5.108.7",
+    "@tanstack/react-virtual": "^3.15.1",
+    "@types/pdfkit": "^0.17.7",
+    "ioredis": "^6.2.0",
+    "pdfkit": "^0.21.0",
+    "pino": "^10.4.0",
+    "react-hook-form": "^7.93.0",
+    "swagger-ui-dist": "^5.36.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.0",
+    "@vitest/coverage-v8": "^5.1.2"
+  }
+}

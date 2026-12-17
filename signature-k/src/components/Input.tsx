@@ -1,32 +1,51 @@
 import React, { InputHTMLAttributes, forwardRef } from 'react';
+import { AlertCircle } from 'lucide-react';
 
 export interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
   label: string;
   error?: string;
+  hint?: string;
 }
 
 export const Input = forwardRef<HTMLInputElement, InputProps>(
-  ({ className = '', label, error, id, ...props }, ref) => {
+  ({ className = '', label, error, hint, id, ...props }, ref) => {
     const inputId = id || label.toLowerCase().replace(/\s+/g, '-');
 
     return (
-      <div className="flex flex-col gap-2 w-full">
-        <label htmlFor={inputId} className="text-sm text-foreground">
+      <div className="flex flex-col gap-[var(--space-2xs,8px)] w-full">
+        <label
+          htmlFor={inputId}
+          className="text-[11px] font-sans font-medium uppercase tracking-[0.16em] text-ink-secondary"
+        >
           {label}
         </label>
-        <input
-          id={inputId}
-          ref={ref}
-          aria-invalid={error ? true : undefined}
-          aria-describedby={error ? `${inputId}-error` : undefined}
-          className={`px-4 py-3 min-h-[44px] bg-surface-1 border rounded-sm text-base text-foreground placeholder:text-muted transition-colors duration-150 focus:outline-none focus:border-gold focus:ring-2 focus:ring-gold/30 ${
-            error ? 'border-error focus:border-error focus:ring-error/30' : 'border-border'
-          } ${className}`}
-          {...props}
-        />
+        <div className="relative">
+          <input
+            id={inputId}
+            ref={ref}
+            aria-invalid={error ? true : undefined}
+            aria-describedby={error ? `${inputId}-error` : hint ? `${inputId}-hint` : undefined}
+            className={`w-full px-4 py-3 min-h-[44px] bg-surface-canvas border rounded-[2px] text-sm font-sans tabular-nums text-ink-primary placeholder:text-ink-muted/60 transition-colors duration-150 motion-reduce:transition-none focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-0 focus-visible:outline-accent-signature focus-visible:border-accent-signature ${
+              error
+                ? 'border-status-danger-border focus-visible:border-status-danger-fg focus-visible:outline-status-danger-fg'
+                : 'border-hairline'
+            } ${className}`}
+            {...props}
+          />
+        </div>
+        {hint && !error && (
+          <p id={`${inputId}-hint`} className="text-xs text-ink-muted font-sans">
+            {hint}
+          </p>
+        )}
         {error && (
-          <span id={`${inputId}-error`} className="text-sm text-error font-medium" role="alert">
-            {error}
+          <span
+            id={`${inputId}-error`}
+            className="inline-flex items-center gap-1.5 text-xs text-status-danger-fg font-medium font-sans"
+            role="alert"
+          >
+            <AlertCircle className="w-3.5 h-3.5 flex-shrink-0" />
+            <span>{error}</span>
           </span>
         )}
       </div>

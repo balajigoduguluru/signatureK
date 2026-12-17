@@ -46,6 +46,61 @@ export const refundActionSchema = z.object({
   admin_note: z.string().optional(),
 });
 
+export const quoteCalculationSchema = z.object({
+  tier: z.string().min(1, 'Design tier is required'),
+  collection: z.string().min(1, 'Print collection is required'),
+  finish: z.string().min(1, 'Finish is required'),
+  size: z.string().min(1, 'Album size is required'),
+  sheet_count: z.coerce
+    .number()
+    .int('Sheet count must be a whole number')
+    .min(1, 'Sheet count must be at least 1')
+    .max(200, 'Sheet count cannot exceed 200'),
+  currency: z.enum(['INR', 'USD']).optional().default('INR'),
+});
+
+export const pdfDocumentRequestSchema = z.object({
+  type: z.enum(['quotation', 'invoice']).default('quotation'),
+  orderId: z.string().uuid().optional(),
+  orderCode: z.string().min(1).optional(),
+  currency: z.enum(['INR', 'USD']).default('INR'),
+  taxRate: z.number().min(0).max(0.5).optional(),
+  taxMode: z.enum(['cgst_sgst', 'igst', 'standard']).optional(),
+  discountAmount: z.number().min(0).optional(),
+  amountPaid: z.number().min(0).optional(),
+  client: z.object({
+    name: z.string().min(1, 'Client name is required'),
+    email: z.string().email().optional().nullable(),
+    phone: z.string().optional().nullable(),
+  }),
+  items: z
+    .array(
+      z.object({
+        description: z.string().min(1),
+        details: z.string().optional(),
+        quantity: z.number().positive(),
+        unitPrice: z.number().min(0),
+      })
+    )
+    .min(1, 'At least one itemized entry is required'),
+  notes: z.string().optional().nullable(),
+});
+
+export const createPricingSchema = z.object({
+  tier: z.string().min(1, 'Tier is required'),
+  collection: z.string().min(1, 'Collection is required'),
+  finish: z.string().min(1, 'Finish is required'),
+  size: z.string().min(1, 'Size is required'),
+  rate: z.number().min(0, 'Rate must be >= 0'),
+  is_active: z.boolean().default(true),
+});
+
+export const updatePricingSchema = createPricingSchema.partial();
+
+export const driveVerifySchema = z.object({
+  drive_link: z.string().url('Must be a valid URL'),
+});
+
 export function validateBody<T>(schema: z.ZodType<T>, body: unknown): T {
   const result = schema.safeParse(body);
   if (!result.success) {

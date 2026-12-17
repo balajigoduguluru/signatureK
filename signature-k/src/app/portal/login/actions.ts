@@ -1,7 +1,17 @@
 "use server";
 
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 
+import {
+  ACCESS_COOKIE_NAME,
+  ACCESS_TOKEN_TTL_SECONDS,
+  getSessionCookieOptions,
+  issueSessionPair,
+  REFRESH_COOKIE_NAME,
+  REFRESH_TOKEN_TTL_SECONDS,
+} from "@/lib/auth/session";
+import { logger } from "@/lib/observability/logger";
 import { createClient } from "@/lib/supabase/server";
 
 export async function loginAction(formData: FormData) {
@@ -20,6 +30,7 @@ export async function loginAction(formData: FormData) {
   });
 
   if (error) {
+    logger.warn({ event: "auth.portal_login_failed" }, "Invalid portal login attempt");
     return { error: "Invalid email or password." };
   }
 
@@ -28,15 +39,32 @@ export async function loginAction(formData: FormData) {
     return { error: "Authentication succeeded but no user session found." };
   }
 
-  // Fetch the user's profile to determine their role for redirect
   const { data: profile } = await supabase
     .from("users")
-    .select("role")
+    .select("role, email")
     .eq("id", userId)
     .single();
 
-  // Role-based redirect: admin → /admin, client → /portal
-  if (profile?.role === "admin") {
+  const role = profile?.role ?? "client";
+  const sessionPair = await issueSessionPair({
+    userId,
+    role,
+    email: profile?.email ?? data.user.email ?? email,
+  });
+
+  const cookieStore = await cookies();
+  cookieStore.set(
+    ACCESS_COOKIE_NAME,
+    sessionPair.accessToken,
+    getSessionCookieOptions(ACCESS_TOKEN_TTL_SECONDS)
+  );
+  cookieStore.set(
+    REFRESH_COOKIE_NAME,
+    sessionPair.refreshToken,
+    getSessionCookieOptions(REFRESH_TOKEN_TTL_SECONDS)
+  );
+
+  if (role === "admin" || role === "superadmin") {
     redirect("/admin");
   }
 

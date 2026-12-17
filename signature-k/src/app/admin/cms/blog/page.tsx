@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useMemo } from "react";
 import {
   Plus,
   Loader2,
@@ -12,7 +12,11 @@ import {
   Eye,
   EyeOff,
   Calendar,
+  Search,
 } from "lucide-react";
+import { FilterPresetsBar } from "@/components/FilterPresetsBar";
+import { useDebounce } from "@/lib/hooks/useDebounce";
+import { useFilterPresets } from "@/lib/hooks/useFilterPresets";
 import {
   listBlogPosts,
   createBlogPost,
@@ -60,10 +64,30 @@ function formatDate(iso: string | null): string {
   return date.toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
 }
 
+interface BlogFilters {
+  search: string;
+  status: "all" | "published" | "draft";
+  cover: "all" | "with_cover" | "without_cover";
+  sort: "newest" | "oldest" | "title";
+}
+
+const DEFAULT_BLOG_FILTERS: BlogFilters = {
+  search: "",
+  status: "all",
+  cover: "all",
+  sort: "newest",
+};
+
 export default function AdminBlogPage() {
   const [posts, setPosts] = useState<BlogPost[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+
+  const [filters, setFilters] = useState<BlogFilters>(DEFAULT_BLOG_FILTERS);
+  const debouncedSearch = useDebounce(filters.search, 300);
+  const { presets, savePreset, deletePreset } = useFilterPresets<BlogFilters>(
+    "sk-cms-blog-presets"
+  );
 
   const [editing, setEditing] = useState<BlogPost | null>(null);
   const [showForm, setShowForm] = useState(false);
@@ -186,6 +210,46 @@ export default function AdminBlogPage() {
       setSaving(false);
     }
   };
+
+  const filteredPosts = useMemo(() => {
+    const query = debouncedSearch.trim().toLowerCase();
+    const list = posts.filter((post) => {
+      const matchesSearch =
+        !query ||
+        post.title.toLowerCase().includes(query) ||
+        post.slug.toLowerCase().includes(query) ||
+        (post.excerpt ?? "").toLowerCase().includes(query);
+      const matchesStatus =
+        filters.status === "all" ||
+        (filters.status === "published" ? post.is_published : !post.is_published);
+      const matchesCover =
+        filters.cover === "all" ||
+        (filters.cover === "with_cover" ? Boolean(post.cover_image) : !post.cover_image);
+      return matchesSearch && matchesStatus && matchesCover;
+    });
+
+    if (filters.sort === "title") {
+      return [...list].sort((a, b) => a.title.localeCompare(b.title));
+    }
+    if (filters.sort === "oldest") {
+      return [...list].sort((a, b) => {
+        const da = a.published_at ? new Date(a.published_at).getTime() : 0;
+        const db = b.published_at ? new Date(b.published_at).getTime() : 0;
+        return da - db;
+      });
+    }
+    return [...list].sort((a, b) => {
+      const da = a.published_at ? new Date(a.published_at).getTime() : 0;
+      const db = b.published_at ? new Date(b.published_at).getTime() : 0;
+      return db - da;
+    });
+  }, [posts, debouncedSearch, filters.status, filters.cover, filters.sort]);
+
+  const hasActiveFilters =
+    filters.search !== "" ||
+    filters.status !== "all" ||
+    filters.cover !== "all" ||
+    filters.sort !== "newest";
 
   if (loading) {
     return (
@@ -346,6 +410,92 @@ export default function AdminBlogPage() {
         </form>
       )}
 
+      <div className="bg-white border border-brandBorder rounded-2xl shadow-sm p-4 mb-6 flex flex-col gap-3">
+        <div className="flex flex-col md:flex-row gap-3 items-center justify-between">
+          <div className="relative w-full md:w-1/3">
+            <Search className="w-4 h-4 text-zinc-400 absolute left-3 top-1/2 -translate-y-1/2" />
+            <input
+              type="text"
+              aria-label="Search blog posts"
+              value={filters.search}
+              onChange={(e) => setFilters((prev) => ({ ...prev, search: e.target.value }))}
+              placeholder="Search title, slug, or excerpt..."
+              className="w-full bg-zinc-50 border border-brandBorder rounded-lg pl-9 pr-8 py-2 font-sans text-sm text-zinc-900 outline-none focus:border-brandGold"
+            />
+            {filters.search && (
+              <button
+                type="button"
+                onClick={() => setFilters((prev) => ({ ...prev, search: "" }))}
+                aria-label="Clear search"
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-zinc-700 cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            )}
+          </div>
+
+          <div className="flex flex-wrap w-full md:w-auto gap-2.5">
+            <select
+              aria-label="Filter posts by status"
+              value={filters.status}
+              onChange={(e) =>
+                setFilters((prev) => ({
+                  ...prev,
+                  status: e.target.value as BlogFilters["status"],
+                }))
+              }
+              className="bg-zinc-50 border border-brandBorder rounded-lg px-3 py-2 font-sans text-sm text-zinc-800 outline-none focus:border-brandGold cursor-pointer"
+            >
+              <option value="all">Status: All</option>
+              <option value="published">Published</option>
+              <option value="draft">Draft</option>
+            </select>
+
+            <select
+              aria-label="Filter posts by cover image"
+              value={filters.cover}
+              onChange={(e) =>
+                setFilters((prev) => ({
+                  ...prev,
+                  cover: e.target.value as BlogFilters["cover"],
+                }))
+              }
+              className="bg-zinc-50 border border-brandBorder rounded-lg px-3 py-2 font-sans text-sm text-zinc-800 outline-none focus:border-brandGold cursor-pointer"
+            >
+              <option value="all">Cover: All</option>
+              <option value="with_cover">With Cover Image</option>
+              <option value="without_cover">No Cover Image</option>
+            </select>
+
+            <select
+              aria-label="Sort blog posts"
+              value={filters.sort}
+              onChange={(e) =>
+                setFilters((prev) => ({
+                  ...prev,
+                  sort: e.target.value as BlogFilters["sort"],
+                }))
+              }
+              className="bg-zinc-50 border border-brandBorder rounded-lg px-3 py-2 font-sans text-sm text-zinc-800 outline-none focus:border-brandGold cursor-pointer"
+            >
+              <option value="newest">Newest First</option>
+              <option value="oldest">Oldest First</option>
+              <option value="title">Title A → Z</option>
+            </select>
+          </div>
+        </div>
+
+        <FilterPresetsBar
+          presets={presets}
+          onSavePreset={(name) => savePreset(name, filters)}
+          onApplyPreset={(saved) => setFilters(saved)}
+          onDeletePreset={deletePreset}
+          onClearAll={() => setFilters(DEFAULT_BLOG_FILTERS)}
+          hasActiveFilters={hasActiveFilters}
+          tone="light"
+        />
+      </div>
+
       <div className="bg-white border border-brandBorder rounded-2xl shadow-sm overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
@@ -359,18 +509,22 @@ export default function AdminBlogPage() {
               </tr>
             </thead>
             <tbody>
-              {posts.length === 0 ? (
+              {filteredPosts.length === 0 ? (
                 <tr>
                   <td colSpan={5} className="p-12 text-center">
                     <FileText className="w-8 h-8 text-brandMuted/50 mx-auto mb-3" />
-                    <p className="font-serif text-xl text-zinc-900 mb-1">No blog posts yet</p>
+                    <p className="font-serif text-xl text-zinc-900 mb-1">
+                      {posts.length === 0 ? "No blog posts yet" : "No matching blog posts"}
+                    </p>
                     <p className="font-sans text-sm text-zinc-500">
-                      Write your first article to get started.
+                      {posts.length === 0
+                        ? "Write your first article to get started."
+                        : "Try clearing or adjusting your active filters."}
                     </p>
                   </td>
                 </tr>
               ) : (
-                posts.map((post) => (
+                filteredPosts.map((post) => (
                   <tr
                     key={post.id}
                     className="border-b border-brandBorder last:border-0 hover:bg-brandBg/30 transition-colors"

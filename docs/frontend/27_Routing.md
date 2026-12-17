@@ -29,7 +29,10 @@
 ## Authentication
 /login, /register, /forgot-password, /reset-password, /verify-email.
 
-Route protection enforced via Next.js middleware checking Supabase session + role.
+## Backend API (PDF, Webhooks, Uploads, Retention Cron & OpenAPI Docs)
+`/api/orders/[id]/pdf`, `/api/quotations/pdf`, `/api/uploads/verify`, `/api/webhooks/razorpay`, `/api/webhooks/stripe`, `/api/cron/media-retention`, `/api/openapi.json`, `/api/docs`.
+
+Route protection enforced via Next.js middleware checking Supabase session + role (plus webhook HMAC verification and `CRON_SECRET` / admin authorization on scheduled jobs).
 
 ---
 *© Signature K — Prepared by balajigoduguluru*

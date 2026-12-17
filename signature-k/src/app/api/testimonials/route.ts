@@ -1,10 +1,18 @@
 import { NextResponse } from 'next/server';
+import { withApiHandler } from '@/lib/api/handler';
 import { createClient } from '@/lib/supabase/server';
-import { handleApiError } from '@/lib/utils/errors';
 
-export async function GET() {
-  try {
-    const supabase = await createClient();
+export const GET = withApiHandler(
+  async () => {
+    let supabase;
+    try {
+      supabase = await createClient();
+    } catch (err) {
+      if (err instanceof Error && err.name === 'SupabaseConfigError') {
+        return NextResponse.json({ success: true, data: [] });
+      }
+      throw err;
+    }
     const { data, error } = await supabase
       .from('testimonials')
       .select('*')
@@ -12,7 +20,6 @@ export async function GET() {
       .order('created_at', { ascending: false });
     if (error) throw new Error(error.message);
     return NextResponse.json({ success: true, data });
-  } catch (err) {
-    return handleApiError(err);
-  }
-}
+  },
+  { routeName: 'testimonials.list' }
+);

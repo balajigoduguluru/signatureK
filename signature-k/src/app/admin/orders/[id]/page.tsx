@@ -29,6 +29,7 @@ import {
   type AdminOrder,
   type OrderStatus,
 } from "@/lib/api/admin-ops";
+import { usePreferences } from "@/components/PreferencesProvider";
 
 const STATUS_OPTIONS: OrderStatus[] = [
   "awaiting_design",
@@ -50,6 +51,7 @@ interface DetailRow {
 }
 
 export default function OrderWorkflowController() {
+  const { formatSize, t } = usePreferences();
   const params = useParams();
   const rawId = params.id;
   const orderId = Array.isArray(rawId) ? (rawId[0] ?? "") : (rawId ?? "");
@@ -174,11 +176,11 @@ export default function OrderWorkflowController() {
 
   const detailRows: DetailRow[] = order
     ? [
-        { label: "Design Tier", value: formatDesignTier(order.design_tier) },
-        { label: "Print Collection", value: order.print_collection },
-        { label: "Finish", value: order.finish },
-        { label: "Size Tier", value: order.size_tier },
-        { label: "Sheet Count", value: String(order.sheet_count) },
+        { label: t.orders.designTier, value: formatDesignTier(order.design_tier) },
+        { label: t.orders.printCollection, value: order.print_collection },
+        { label: t.orders.finish, value: order.finish },
+        { label: t.orders.size, value: formatSize(order.size_tier) },
+        { label: t.orders.sheets, value: String(order.sheet_count) },
         { label: "Photographer", value: clientName },
         { label: "Revisions", value: `${order.revisions_used} used of ${order.revisions_included}` },
         { label: "Drive Access", value: order.drive_access_ok ? "Verified" : "Not verified" },

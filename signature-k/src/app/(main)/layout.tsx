@@ -1,5 +1,6 @@
-import Header from "@/components/Header";
-import Footer from "@/components/Footer";
+import { AtelierNavbar } from "@/components/editorial/AtelierNavbar";
+import { MainShell } from "@/components/editorial/MainShell";
+import { MonographFooter } from "@/components/editorial/MonographFooter";
 import SmoothScroll from "@/components/SmoothScroll";
 
 export default function MainLayout({
@@ -10,11 +11,11 @@ export default function MainLayout({
   return (
     <>
       <SmoothScroll>
-        <Header />
-        <main className="flex-grow pt-[80px]">
+        <AtelierNavbar />
+        <MainShell>
           {children}
-        </main>
-        <Footer />
+        </MainShell>
+        <MonographFooter />
       </SmoothScroll>
     </>
   );

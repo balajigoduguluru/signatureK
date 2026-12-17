@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useMemo } from "react";
 import {
   Plus,
   Loader2,
@@ -10,7 +10,11 @@ import {
   HelpCircle,
   Eye,
   EyeOff,
+  Search,
 } from "lucide-react";
+import { FilterPresetsBar } from "@/components/FilterPresetsBar";
+import { useDebounce } from "@/lib/hooks/useDebounce";
+import { useFilterPresets } from "@/lib/hooks/useFilterPresets";
 import {
   listFaqs,
   createFaq,
@@ -42,6 +46,18 @@ function FieldLabel({ children }: { children: React.ReactNode }) {
   );
 }
 
+interface FaqFilters {
+  search: string;
+  status: "all" | "published" | "hidden";
+  sort: "order" | "alpha";
+}
+
+const DEFAULT_FAQ_FILTERS: FaqFilters = {
+  search: "",
+  status: "all",
+  sort: "order",
+};
+
 export default function AdminFaqPage() {
   const [items, setItems] = useState<FaqItem[]>([]);
   const [loading, setLoading] = useState(true);
@@ -50,6 +66,12 @@ export default function AdminFaqPage() {
   const [showForm, setShowForm] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [form, setForm] = useState<FaqFormState>(EMPTY_FORM);
+
+  const [filters, setFilters] = useState<FaqFilters>(DEFAULT_FAQ_FILTERS);
+  const debouncedSearch = useDebounce(filters.search, 300);
+  const { presets, savePreset, deletePreset } = useFilterPresets<FaqFilters>(
+    "sk-cms-faq-presets"
+  );
 
   useEffect(() => {
     async function load() {
@@ -126,6 +148,30 @@ export default function AdminFaqPage() {
       setError(err instanceof Error ? err.message : "Failed to delete FAQ.");
     }
   };
+
+  const filteredItems = useMemo(() => {
+    const query = debouncedSearch.trim().toLowerCase();
+    const list = items.filter((item) => {
+      const matchesSearch =
+        !query ||
+        item.question.toLowerCase().includes(query) ||
+        item.answer.toLowerCase().includes(query);
+      const matchesStatus =
+        filters.status === "all" ||
+        (filters.status === "published" ? item.is_published : !item.is_published);
+      return matchesSearch && matchesStatus;
+    });
+
+    if (filters.sort === "alpha") {
+      return [...list].sort((a, b) => a.question.localeCompare(b.question));
+    }
+    return [...list].sort(
+      (a, b) => (a.display_order ?? Number.MAX_SAFE_INTEGER) - (b.display_order ?? Number.MAX_SAFE_INTEGER)
+    );
+  }, [items, debouncedSearch, filters.status, filters.sort]);
+
+  const hasActiveFilters =
+    filters.search !== "" || filters.status !== "all" || filters.sort !== "order";
 
   if (loading) {
     return (
@@ -231,10 +277,83 @@ export default function AdminFaqPage() {
         </form>
       )}
 
-      {items.length === 0 ? (
+      <div className="bg-white border border-brandBorder rounded-2xl shadow-sm p-4 mb-6 flex flex-col gap-3">
+        <div className="flex flex-col md:flex-row gap-3 items-center justify-between">
+          <div className="relative w-full md:w-1/2">
+            <Search className="w-4 h-4 text-zinc-400 absolute left-3 top-1/2 -translate-y-1/2" />
+            <input
+              type="text"
+              aria-label="Search FAQs"
+              value={filters.search}
+              onChange={(e) => setFilters((prev) => ({ ...prev, search: e.target.value }))}
+              placeholder="Search questions and answers..."
+              className="w-full bg-zinc-50 border border-brandBorder rounded-lg pl-9 pr-8 py-2 font-sans text-sm text-zinc-900 outline-none focus:border-brandGold"
+            />
+            {filters.search && (
+              <button
+                type="button"
+                onClick={() => setFilters((prev) => ({ ...prev, search: "" }))}
+                aria-label="Clear search"
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-zinc-700 cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            )}
+          </div>
+
+          <div className="flex flex-wrap w-full md:w-auto gap-2.5">
+            <select
+              aria-label="Filter FAQs by status"
+              value={filters.status}
+              onChange={(e) =>
+                setFilters((prev) => ({
+                  ...prev,
+                  status: e.target.value as FaqFilters["status"],
+                }))
+              }
+              className="bg-zinc-50 border border-brandBorder rounded-lg px-3 py-2 font-sans text-sm text-zinc-800 outline-none focus:border-brandGold cursor-pointer"
+            >
+              <option value="all">Status: All</option>
+              <option value="published">Published</option>
+              <option value="hidden">Hidden</option>
+            </select>
+
+            <select
+              aria-label="Sort FAQs"
+              value={filters.sort}
+              onChange={(e) =>
+                setFilters((prev) => ({
+                  ...prev,
+                  sort: e.target.value as FaqFilters["sort"],
+                }))
+              }
+              className="bg-zinc-50 border border-brandBorder rounded-lg px-3 py-2 font-sans text-sm text-zinc-800 outline-none focus:border-brandGold cursor-pointer"
+            >
+              <option value="order">Display Order</option>
+              <option value="alpha">Question A → Z</option>
+            </select>
+          </div>
+        </div>
+
+        <FilterPresetsBar
+          presets={presets}
+          onSavePreset={(name) => savePreset(name, filters)}
+          onApplyPreset={(saved) => setFilters(saved)}
+          onDeletePreset={deletePreset}
+          onClearAll={() => setFilters(DEFAULT_FAQ_FILTERS)}
+          hasActiveFilters={hasActiveFilters}
+          tone="light"
+        />
+      </div>
+
+      {filteredItems.length === 0 ? (
         <div className="text-center py-16 bg-white border border-brandBorder rounded-2xl">
           <HelpCircle className="w-10 h-10 text-zinc-300 mx-auto mb-4" />
-          <p className="font-sans text-zinc-500">No FAQs yet. Add your first question above.</p>
+          <p className="font-sans text-zinc-500">
+            {items.length === 0
+              ? "No FAQs yet. Add your first question above."
+              : "No FAQs match your active filters."}
+          </p>
         </div>
       ) : (
         <div className="bg-white border border-brandBorder rounded-2xl overflow-hidden">
@@ -248,7 +367,7 @@ export default function AdminFaqPage() {
               </tr>
             </thead>
             <tbody>
-              {items.map((item) => (
+              {filteredItems.map((item) => (
                 <tr key={item.id} className="border-b border-zinc-100 hover:bg-zinc-50/60 transition-colors">
                   <td className="p-4 pl-6">
                     <p className="font-sans text-sm font-medium text-zinc-900">{item.question}</p>

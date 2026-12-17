@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useMemo } from "react";
 import {
   Plus,
   Loader2,
@@ -13,7 +13,11 @@ import {
   Star,
   Eye,
   EyeOff,
+  Search,
 } from "lucide-react";
+import { FilterPresetsBar } from "@/components/FilterPresetsBar";
+import { useDebounce } from "@/lib/hooks/useDebounce";
+import { useFilterPresets } from "@/lib/hooks/useFilterPresets";
 import {
   listPortfolio,
   createPortfolio,
@@ -71,10 +75,32 @@ function Thumb({ src, alt }: { src: string; alt: string }) {
   );
 }
 
+interface AdminPortfolioFilters {
+  search: string;
+  category: string;
+  featured: "all" | "featured" | "standard";
+  visibility: "all" | "public" | "private";
+  sort: "order" | "title-asc" | "title-desc";
+}
+
+const DEFAULT_ADMIN_PORTFOLIO_FILTERS: AdminPortfolioFilters = {
+  search: "",
+  category: "all",
+  featured: "all",
+  visibility: "all",
+  sort: "order",
+};
+
 export default function AdminPortfolioPage() {
   const [items, setItems] = useState<PortfolioItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+
+  const [filters, setFilters] = useState<AdminPortfolioFilters>(DEFAULT_ADMIN_PORTFOLIO_FILTERS);
+  const debouncedSearch = useDebounce(filters.search, 300);
+  const { presets, savePreset, deletePreset } = useFilterPresets<AdminPortfolioFilters>(
+    "sk-admin-portfolio-presets"
+  );
 
   const [editing, setEditing] = useState<PortfolioItem | null>(null);
   const [showForm, setShowForm] = useState(false);
@@ -187,6 +213,47 @@ export default function AdminPortfolioPage() {
       setSaving(false);
     }
   };
+
+  const categories = useMemo(
+    () => Array.from(new Set(items.map((item) => item.category))),
+    [items]
+  );
+
+  const filteredItems = useMemo(() => {
+    const query = debouncedSearch.trim().toLowerCase();
+    const list = items.filter((item) => {
+      const matchesSearch =
+        !query ||
+        item.title.toLowerCase().includes(query) ||
+        item.category.toLowerCase().includes(query) ||
+        (item.description ?? "").toLowerCase().includes(query);
+      const matchesCategory = filters.category === "all" || item.category === filters.category;
+      const matchesFeatured =
+        filters.featured === "all" ||
+        (filters.featured === "featured" ? item.is_featured : !item.is_featured);
+      const matchesVisibility =
+        filters.visibility === "all" ||
+        (filters.visibility === "public" ? item.is_public : !item.is_public);
+      return matchesSearch && matchesCategory && matchesFeatured && matchesVisibility;
+    });
+
+    if (filters.sort === "title-asc") {
+      return [...list].sort((a, b) => a.title.localeCompare(b.title));
+    }
+    if (filters.sort === "title-desc") {
+      return [...list].sort((a, b) => b.title.localeCompare(a.title));
+    }
+    return [...list].sort(
+      (a, b) => (a.display_order ?? Number.MAX_SAFE_INTEGER) - (b.display_order ?? Number.MAX_SAFE_INTEGER)
+    );
+  }, [items, debouncedSearch, filters.category, filters.featured, filters.visibility, filters.sort]);
+
+  const hasActiveFilters =
+    filters.search !== "" ||
+    filters.category !== "all" ||
+    filters.featured !== "all" ||
+    filters.visibility !== "all" ||
+    filters.sort !== "order";
 
   if (loading) {
     return (
@@ -345,6 +412,104 @@ export default function AdminPortfolioPage() {
         </form>
       )}
 
+      <div className="bg-white border border-brandBorder rounded-2xl shadow-sm p-4 mb-6 flex flex-col gap-3">
+        <div className="flex flex-col md:flex-row gap-3 items-center justify-between">
+          <div className="relative w-full md:w-1/3">
+            <Search className="w-4 h-4 text-zinc-400 absolute left-3 top-1/2 -translate-y-1/2" />
+            <input
+              type="text"
+              aria-label="Search admin portfolio"
+              value={filters.search}
+              onChange={(e) => setFilters((prev) => ({ ...prev, search: e.target.value }))}
+              placeholder="Search title, category, description..."
+              className="w-full bg-zinc-50 border border-brandBorder rounded-lg pl-9 pr-8 py-2 font-sans text-sm text-zinc-900 outline-none focus:border-brandGold"
+            />
+            {filters.search && (
+              <button
+                type="button"
+                onClick={() => setFilters((prev) => ({ ...prev, search: "" }))}
+                aria-label="Clear search"
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-zinc-700 cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            )}
+          </div>
+
+          <div className="flex flex-wrap w-full md:w-auto gap-2.5">
+            <select
+              aria-label="Filter by category"
+              value={filters.category}
+              onChange={(e) => setFilters((prev) => ({ ...prev, category: e.target.value }))}
+              className="bg-zinc-50 border border-brandBorder rounded-lg px-3 py-2 font-sans text-sm text-zinc-800 outline-none focus:border-brandGold cursor-pointer"
+            >
+              <option value="all">Category: All</option>
+              {categories.map((cat) => (
+                <option key={cat} value={cat}>{cat}</option>
+              ))}
+            </select>
+
+            <select
+              aria-label="Filter by featured highlight"
+              value={filters.featured}
+              onChange={(e) =>
+                setFilters((prev) => ({
+                  ...prev,
+                  featured: e.target.value as AdminPortfolioFilters["featured"],
+                }))
+              }
+              className="bg-zinc-50 border border-brandBorder rounded-lg px-3 py-2 font-sans text-sm text-zinc-800 outline-none focus:border-brandGold cursor-pointer"
+            >
+              <option value="all">Featured: All</option>
+              <option value="featured">Featured Only</option>
+              <option value="standard">Standard Only</option>
+            </select>
+
+            <select
+              aria-label="Filter by visibility"
+              value={filters.visibility}
+              onChange={(e) =>
+                setFilters((prev) => ({
+                  ...prev,
+                  visibility: e.target.value as AdminPortfolioFilters["visibility"],
+                }))
+              }
+              className="bg-zinc-50 border border-brandBorder rounded-lg px-3 py-2 font-sans text-sm text-zinc-800 outline-none focus:border-brandGold cursor-pointer"
+            >
+              <option value="all">Visibility: All</option>
+              <option value="public">Public Only</option>
+              <option value="private">Private Only</option>
+            </select>
+
+            <select
+              aria-label="Sort portfolio items"
+              value={filters.sort}
+              onChange={(e) =>
+                setFilters((prev) => ({
+                  ...prev,
+                  sort: e.target.value as AdminPortfolioFilters["sort"],
+                }))
+              }
+              className="bg-zinc-50 border border-brandBorder rounded-lg px-3 py-2 font-sans text-sm text-zinc-800 outline-none focus:border-brandGold cursor-pointer"
+            >
+              <option value="order">Display Order</option>
+              <option value="title-asc">Title: A → Z</option>
+              <option value="title-desc">Title: Z → A</option>
+            </select>
+          </div>
+        </div>
+
+        <FilterPresetsBar
+          presets={presets}
+          onSavePreset={(name) => savePreset(name, filters)}
+          onApplyPreset={(saved) => setFilters(saved)}
+          onDeletePreset={deletePreset}
+          onClearAll={() => setFilters(DEFAULT_ADMIN_PORTFOLIO_FILTERS)}
+          hasActiveFilters={hasActiveFilters}
+          tone="light"
+        />
+      </div>
+
       <div className="bg-white border border-brandBorder rounded-2xl shadow-sm overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
@@ -359,18 +524,22 @@ export default function AdminPortfolioPage() {
               </tr>
             </thead>
             <tbody>
-              {items.length === 0 ? (
+              {filteredItems.length === 0 ? (
                 <tr>
                   <td colSpan={6} className="p-12 text-center">
                     <FolderKanban className="w-8 h-8 text-brandMuted/50 mx-auto mb-3" />
-                    <p className="font-serif text-xl text-zinc-900 mb-1">No portfolio items yet</p>
+                    <p className="font-serif text-xl text-zinc-900 mb-1">
+                      {items.length === 0 ? "No portfolio items yet" : "No matching portfolio items"}
+                    </p>
                     <p className="font-sans text-sm text-zinc-500">
-                      Add your first project to start building the gallery.
+                      {items.length === 0
+                        ? "Add your first project to start building the gallery."
+                        : "Try clearing or adjusting your active filters."}
                     </p>
                   </td>
                 </tr>
               ) : (
-                items.map((item) => (
+                filteredItems.map((item) => (
                   <tr
                     key={item.id}
                     className="border-b border-brandBorder last:border-0 hover:bg-brandBg/30 transition-colors"

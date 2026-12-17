@@ -1,0 +1,8 @@
+{
+  "name": "Signature K | Luxury Album Design & Printing",
+  "description": "Bespoke album layout and printing services for wedding photographers, capturing memories with unparalleled elegance.",
+  "request_frame_access": true,
+  "capabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

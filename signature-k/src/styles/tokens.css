@@ -1,0 +1,198 @@
+/* ==========================================================================
+   SIGNATURE K — ARCHIVAL DESIGN SYSTEM TOKENS
+   Inspired by fine-art bookbinding ateliers, museum monographs, and luxury print studios.
+   ========================================================================== */
+
+:root,
+.dark {
+  /* Surface hierarchy (Obsidian & Warm Charcoal Canvas) */
+  --surface-canvas: #09090B;
+  --surface-elevated: #121215;
+  --surface-gallery: #18181C;
+  --surface-hover: #1F1F24;
+  --surface-active: #26262D;
+  --surface-overlay: rgba(9, 9, 11, 0.88);
+  --surface-glass: rgba(18, 18, 21, 0.75);
+  --surface-scrim: rgba(9, 9, 11, 0.75);
+  --surface-glass-dark: rgba(18, 18, 21, 0.58);
+  --border-glass-dark: rgba(250, 249, 246, 0.14);
+  --surface-glass-light: rgba(248, 246, 240, 0.72);
+  --border-glass-light: rgba(18, 18, 20, 0.10);
+
+  /* Editorial Pigment & Passe-Partout Mat Tokens (Theme-Invariant Monograph Plates) */
+  --surface-mat-taupe: #B9AA95;
+  --ink-on-mat-taupe: #121214;
+  --surface-mat-sage: #374036;
+  --ink-on-mat-sage: #FAF9F6;
+  --surface-mat-umber: #241913;
+  --surface-mat-offset: #EAE5D9;
+
+  /* Ink & Typography hierarchy (Alabaster, Ivory & Warm Metals) */
+  --ink-primary: #FAF9F6;
+  --ink-secondary: #D4D0C7;
+  --ink-muted: #8E8A82;
+  --ink-faint: #5A5751;
+  --ink-inverse: #09090B;
+  --ink-on-accent: #09090B;
+
+  /* Signature Atelier Accent (Refined Champagne Gold & Warm Bronze) */
+  --accent-signature: #C9A86A;
+  --accent-signature-hover: #D8B779;
+  --accent-signature-active: #B89758;
+  --accent-signature-subtle: rgba(201, 168, 106, 0.12);
+  --accent-signature-border: rgba(201, 168, 106, 0.28);
+  --accent-signature-contrast: #09090B;
+  --accent-signature-text: #C9A86A;
+
+  /* Hairline Borders & Dividers */
+  --border-hairline: rgba(250, 249, 246, 0.08);
+  --border-hairline-subtle: rgba(250, 249, 246, 0.05);
+  --border-hairline-strong: rgba(250, 249, 246, 0.16);
+
+  /* Operational & Studio OS Status Tokens (WCAG AA+ >= 4.5:1) */
+  --status-info-bg: rgba(201, 168, 106, 0.12);
+  --status-info-fg: #E5C384;
+  --status-info-border: rgba(201, 168, 106, 0.30);
+
+  --status-success-bg: rgba(16, 185, 129, 0.12);
+  --status-success-fg: #6EE7B7;
+  --status-success-border: rgba(16, 185, 129, 0.30);
+
+  --status-warning-bg: rgba(245, 158, 11, 0.12);
+  --status-warning-fg: #FBBF24;
+  --status-warning-border: rgba(245, 158, 11, 0.30);
+
+  --status-danger-bg: rgba(239, 68, 68, 0.12);
+  --status-danger-fg: #FCA5A5;
+  --status-danger-border: rgba(239, 68, 68, 0.30);
+
+  --status-neutral-bg: rgba(255, 255, 255, 0.05);
+  --status-neutral-fg: #D4D0C7;
+  --status-neutral-border: rgba(255, 255, 255, 0.12);
+
+  /* Legacy status aliases */
+  --status-info: #60A5FA;
+  --status-info-surface: rgba(96, 165, 250, 0.12);
+  --status-warn: #FBBF24;
+  --status-warn-surface: rgba(251, 191, 36, 0.12);
+  --status-warn-border: rgba(251, 191, 36, 0.25);
+  --status-success: #34D399;
+  --status-success-surface: rgba(52, 211, 153, 0.12);
+  --status-error: #F87171;
+  --status-error-surface: rgba(248, 113, 113, 0.12);
+  --status-error-border: rgba(248, 113, 113, 0.25);
+
+  /* Shadows (Restrained, gallery-grade soft occlusion) */
+  --shadow-plate: 0 1px 1px rgba(0, 0, 0, 0.2), 0 8px 24px -4px rgba(0, 0, 0, 0.4);
+  --shadow-drawer: -8px 0 32px rgba(0, 0, 0, 0.6);
+  --shadow-monograph: 0 20px 48px -12px rgba(0, 0, 0, 0.7);
+
+  /* Sub-16px & Structural Spacing Scale */
+  --space-3xs: 4px;
+  --space-2xs: 8px;
+  --space-1xs: 12px;
+  --space-xs: 16px;
+  --space-sm: 24px;
+  --space-md: 32px;
+  --space-lg: 48px;
+  --space-xl: 64px;
+  --space-2xl: 96px;
+
+  /* Layering Scale */
+  --z-sticky: 50;
+  --z-drawer: 60;
+  --z-modal: 70;
+  --z-command: 80;
+  --z-toast: 90;
+
+  /* Shared Motion */
+  --ease-atelier: cubic-bezier(0.16, 1, 0.3, 1);
+  --duration-micro: 150ms;
+  --duration-plate: 700ms;
+}
+
+.light {
+  /* Surface hierarchy (Archival Alabaster & Warm Paper) */
+  --surface-canvas: #F8F6F0;
+  --surface-elevated: #FFFFFF;
+  --surface-gallery: #F1EEE6;
+  --surface-hover: #E8E5DD;
+  --surface-active: #DEDAD1;
+  --surface-overlay: rgba(248, 246, 240, 0.92);
+  --surface-glass: rgba(255, 255, 255, 0.85);
+  --surface-scrim: rgba(18, 18, 20, 0.45);
+
+  /* Ink & Typography hierarchy (Deep Ink & Charcoal) */
+  --ink-primary: #121214;
+  --ink-secondary: #3D3B37;
+  --ink-muted: #6B6760; /* Darkened from #736F68 for 4.87:1 on #F1EEE6 */
+  --ink-faint: #949088;
+  --ink-inverse: #FFFFFF;
+  --ink-on-accent: #09090B;
+
+  /* Signature Atelier Accent (Deep Antique Bronze) */
+  --accent-signature: #A98243;
+  --accent-signature-hover: #967236;
+  --accent-signature-active: #7F5E29;
+  --accent-signature-subtle: rgba(169, 130, 67, 0.12);
+  --accent-signature-border: rgba(169, 130, 67, 0.32);
+  --accent-signature-contrast: #09090B;
+  --accent-signature-text: #83612B; /* >= 4.5:1 text contrast on light paper */
+
+  /* Hairline Borders & Dividers */
+  --border-hairline: rgba(18, 18, 20, 0.08);
+  --border-hairline-subtle: rgba(18, 18, 20, 0.04);
+  --border-hairline-strong: rgba(18, 18, 20, 0.16);
+
+  /* Operational & Studio OS Status Tokens (WCAG AA+ >= 4.5:1) */
+  --status-info-bg: rgba(169, 130, 67, 0.10);
+  --status-info-fg: #785620;
+  --status-info-border: rgba(169, 130, 67, 0.25);
+
+  --status-success-bg: rgba(5, 150, 105, 0.08);
+  --status-success-fg: #065F46;
+  --status-success-border: rgba(5, 150, 105, 0.25);
+
+  --status-warning-bg: rgba(217, 119, 6, 0.08);
+  --status-warning-fg: #92400E;
+  --status-warning-border: rgba(217, 119, 6, 0.25);
+
+  --status-danger-bg: rgba(220, 38, 38, 0.08);
+  --status-danger-fg: #991B1B;
+  --status-danger-border: rgba(220, 38, 38, 0.25);
+
+  --status-neutral-bg: rgba(18, 18, 20, 0.05);
+  --status-neutral-fg: #3D3B37;
+  --status-neutral-border: rgba(18, 18, 20, 0.12);
+
+  /* Legacy status aliases */
+  --status-info: #2563EB;
+  --status-info-surface: rgba(37, 99, 235, 0.08);
+  --status-warn: #D97706;
+  --status-warn-surface: rgba(217, 119, 6, 0.08);
+  --status-warn-border: rgba(217, 119, 6, 0.2);
+  --status-success: #059669;
+  --status-success-surface: rgba(5, 150, 105, 0.08);
+  --status-error: #DC2626;
+  --status-error-surface: rgba(220, 38, 38, 0.08);
+  --status-error-border: rgba(220, 38, 38, 0.2);
+
+  /* Shadows (Delicate ambient occlusion on paper) */
+  --shadow-plate: 0 1px 3px rgba(0, 0, 0, 0.04), 0 8px 24px -4px rgba(0, 0, 0, 0.08);
+  --shadow-drawer: -8px 0 32px rgba(0, 0, 0, 0.12);
+  --shadow-monograph: 0 20px 48px -12px rgba(18, 18, 20, 0.14);
+}
+
+/* Tabular Numerals Enforcement */
+.tabular-nums,
+[data-tabular-nums="true"] {
+  font-variant-numeric: tabular-nums;
+  -webkit-font-feature-settings: "tnum";
+  font-feature-settings: "tnum";
+}
+
+/* Subtle archival texture */
+.paper-texture {
+  background-image: radial-gradient(rgba(201, 168, 106, 0.03) 1px, transparent 0);
+  background-size: 24px 24px;
+}

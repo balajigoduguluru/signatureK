@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "../styles/tokens.css";
 @import "../styles/component-tokens.css";
 
 /* Theme variants */
@@ -118,33 +119,77 @@
   --color-success: var(--color-success);
   --color-warning: var(--color-warning);
   --color-error: var(--color-error);
+  --color-surface-canvas: var(--surface-canvas);
+  --color-surface-elevated: var(--surface-elevated);
+  --color-surface-gallery: var(--surface-gallery);
+  --color-surface-hover: var(--surface-hover);
+  --color-surface-scrim: var(--surface-scrim);
+  --color-surface-glass-dark: var(--surface-glass-dark);
+  --color-border-glass-dark: var(--border-glass-dark);
+  --color-surface-glass-light: var(--surface-glass-light);
+  --color-border-glass-light: var(--border-glass-light);
+  --color-surface-mat-taupe: var(--surface-mat-taupe);
+  --color-ink-on-mat-taupe: var(--ink-on-mat-taupe);
+  --color-surface-mat-sage: var(--surface-mat-sage);
+  --color-ink-on-mat-sage: var(--ink-on-mat-sage);
+  --color-surface-mat-umber: var(--surface-mat-umber);
+  --color-surface-mat-offset: var(--surface-mat-offset);
+  --color-ink-primary: var(--ink-primary);
+  --color-ink-secondary: var(--ink-secondary);
+  --color-ink-muted: var(--ink-muted);
+  --color-ink-faint: var(--ink-faint);
+  --color-ink-on-accent: var(--ink-on-accent);
+  --color-accent-signature: var(--accent-signature);
+  --color-accent-signature-hover: var(--accent-signature-hover);
+  --color-accent-signature-active: var(--accent-signature-active);
+  --color-accent-signature-subtle: var(--accent-signature-subtle);
+  --color-accent-signature-text: var(--accent-signature-text);
+  --color-border-hairline: var(--border-hairline);
+  --color-border-hairline-strong: var(--border-hairline-strong);
+  --color-status-info-bg: var(--status-info-bg);
+  --color-status-info-fg: var(--status-info-fg);
+  --color-status-info-border: var(--status-info-border);
+  --color-status-success-bg: var(--status-success-bg);
+  --color-status-success-fg: var(--status-success-fg);
+  --color-status-success-border: var(--status-success-border);
+  --color-status-warning-bg: var(--status-warning-bg);
+  --color-status-warning-fg: var(--status-warning-fg);
+  --color-status-warning-border: var(--status-warning-border);
+  --color-status-danger-bg: var(--status-danger-bg);
+  --color-status-danger-fg: var(--status-danger-fg);
+  --color-status-danger-border: var(--status-danger-border);
+  --color-status-neutral-bg: var(--status-neutral-bg);
+  --color-status-neutral-fg: var(--status-neutral-fg);
+  --color-status-neutral-border: var(--status-neutral-border);
 }
 
 /* ---------- BASE ---------- */
 html {
   scroll-behavior: auto;
   color-scheme: dark;
+  font-optical-sizing: auto;
 }
 .light {
   color-scheme: light;
 }
 
 body {
-  background-color: var(--color-background);
-  color: var(--color-foreground);
+  background-color: var(--surface-canvas);
+  color: var(--ink-primary);
   font-family: var(--font-sans);
+  font-optical-sizing: auto;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
 ::selection {
-  background-color: var(--color-gold);
-  color: #0B0B0B;
+  background-color: var(--accent-signature);
+  color: var(--ink-on-accent);
 }
 
-/* Visible keyboard focus everywhere (gold ring) */
+/* Visible keyboard focus everywhere (solid 1px accent outline) */
 :focus-visible {
-  outline: 2px solid var(--color-ring);
+  outline: 1px solid var(--accent-signature);
   outline-offset: 2px;
 }
 

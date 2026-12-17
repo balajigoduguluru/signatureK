@@ -10,6 +10,8 @@
 
 # Test and framework output
 /coverage/
+/playwright-report/
+/test-results/
 /.next/
 /out/
 /build/

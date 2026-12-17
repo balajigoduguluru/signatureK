@@ -9,7 +9,8 @@ import {
   removePricing,
   type PricingRow,
 } from "@/lib/api/admin";
-import { formatINR } from "@/lib/utils/currency";
+import { usePreferences } from "@/components/PreferencesProvider";
+import { PreferenceControls } from "@/components/PreferenceControls";
 
 const TIERS = ["basic", "standard", "premium"] as const;
 
@@ -38,6 +39,7 @@ function FieldLabel({ children }: { children: React.ReactNode }) {
 }
 
 export default function AdminPricingPage() {
+  const { formatPrice, formatSize } = usePreferences();
   const [rows, setRows] = useState<PricingRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -172,13 +174,16 @@ export default function AdminPricingPage() {
             Manage the tier × collection × finish × size rate grid shown to clients.
           </p>
         </div>
-        <button
-          onClick={() => setShowAdd((v) => !v)}
-          className="inline-flex items-center gap-2 bg-brandGold text-zinc-900 hover:bg-brandGoldHover rounded-lg px-4 py-2.5 font-sans text-sm font-semibold transition-colors"
-        >
-          {showAdd ? <X className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
-          {showAdd ? "Cancel" : "Add Row"}
-        </button>
+        <div className="flex flex-wrap items-center gap-3">
+          <PreferenceControls compact />
+          <button
+            onClick={() => setShowAdd((v) => !v)}
+            className="inline-flex items-center gap-2 bg-brandGold text-zinc-900 hover:bg-brandGoldHover rounded-lg px-4 py-2.5 font-sans text-sm font-semibold transition-colors"
+          >
+            {showAdd ? <X className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
+            {showAdd ? "Cancel" : "Add Row"}
+          </button>
+        </div>
       </div>
 
       {error && (
@@ -319,7 +324,7 @@ export default function AdminPricingPage() {
                       {row.collection}
                     </td>
                     <td className="p-4 font-sans text-sm text-zinc-700">{row.finish}</td>
-                    <td className="p-4 font-sans text-sm text-zinc-700">{row.size}</td>
+                    <td className="p-4 font-sans text-sm text-zinc-700">{formatSize(row.size)}</td>
                     <td className="p-4 font-sans text-sm text-zinc-900 font-semibold">
                       {editingId === row.id ? (
                         <div className="flex items-center gap-2">
@@ -351,7 +356,7 @@ export default function AdminPricingPage() {
                           </button>
                         </div>
                       ) : (
-                        formatINR(row.rate)
+                        formatPrice(row.rate)
                       )}
                     </td>
                     <td className="p-4">

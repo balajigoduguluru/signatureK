@@ -1,11 +1,20 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { withApiHandler } from '@/lib/api/handler';
 import { createClient } from '@/lib/supabase/server';
-import { handleApiError, NotFoundError } from '@/lib/utils/errors';
+import { NotFoundError } from '@/lib/utils/errors';
 
-export async function GET(request: NextRequest, { params }: { params: Promise<{ slug: string }> }) {
-  try {
-    const slug = (await params).slug;
-    const supabase = await createClient();
+export const GET = withApiHandler<{ slug: string }>(
+  async (_request: NextRequest, { params }) => {
+    const { slug } = await params;
+    let supabase;
+    try {
+      supabase = await createClient();
+    } catch (err) {
+      if (err instanceof Error && err.name === 'SupabaseConfigError') {
+        throw new NotFoundError('Post not found');
+      }
+      throw err;
+    }
     const { data, error } = await supabase
       .from('blog_posts')
       .select('*')
@@ -14,7 +23,6 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
       .single();
     if (error || !data) throw new NotFoundError('Post not found');
     return NextResponse.json({ success: true, data });
-  } catch (err) {
-    return handleApiError(err);
-  }
-}
+  },
+  { routeName: 'blog_posts.detail' }
+);

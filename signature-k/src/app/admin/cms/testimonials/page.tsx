@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useMemo } from "react";
 import {
   Plus,
   Loader2,
@@ -12,7 +12,11 @@ import {
   Star,
   Eye,
   EyeOff,
+  Search,
 } from "lucide-react";
+import { FilterPresetsBar } from "@/components/FilterPresetsBar";
+import { useDebounce } from "@/lib/hooks/useDebounce";
+import { useFilterPresets } from "@/lib/hooks/useFilterPresets";
 import {
   listTestimonials,
   createTestimonial,
@@ -66,10 +70,30 @@ function RatingStars({ rating }: { rating: number }) {
   );
 }
 
+interface TestimonialsFilters {
+  search: string;
+  status: "all" | "published" | "hidden";
+  minRating: "all" | "5" | "4" | "3";
+  sort: "highest" | "lowest" | "name";
+}
+
+const DEFAULT_TESTIMONIAL_FILTERS: TestimonialsFilters = {
+  search: "",
+  status: "all",
+  minRating: "all",
+  sort: "highest",
+};
+
 export default function AdminTestimonialsPage() {
   const [items, setItems] = useState<Testimonial[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+
+  const [filters, setFilters] = useState<TestimonialsFilters>(DEFAULT_TESTIMONIAL_FILTERS);
+  const debouncedSearch = useDebounce(filters.search, 300);
+  const { presets, savePreset, deletePreset } = useFilterPresets<TestimonialsFilters>(
+    "sk-cms-testimonials-presets"
+  );
 
   const [editing, setEditing] = useState<Testimonial | null>(null);
   const [showForm, setShowForm] = useState(false);
@@ -189,6 +213,37 @@ export default function AdminTestimonialsPage() {
       setSaving(false);
     }
   };
+
+  const filteredItems = useMemo(() => {
+    const query = debouncedSearch.trim().toLowerCase();
+    const list = items.filter((item) => {
+      const matchesSearch =
+        !query ||
+        item.name.toLowerCase().includes(query) ||
+        (item.role ?? "").toLowerCase().includes(query) ||
+        item.content.toLowerCase().includes(query);
+      const matchesStatus =
+        filters.status === "all" ||
+        (filters.status === "published" ? item.is_published : !item.is_published);
+      const matchesRating =
+        filters.minRating === "all" || item.rating >= Number(filters.minRating);
+      return matchesSearch && matchesStatus && matchesRating;
+    });
+
+    if (filters.sort === "name") {
+      return [...list].sort((a, b) => a.name.localeCompare(b.name));
+    }
+    if (filters.sort === "lowest") {
+      return [...list].sort((a, b) => a.rating - b.rating);
+    }
+    return [...list].sort((a, b) => b.rating - a.rating);
+  }, [items, debouncedSearch, filters.status, filters.minRating, filters.sort]);
+
+  const hasActiveFilters =
+    filters.search !== "" ||
+    filters.status !== "all" ||
+    filters.minRating !== "all" ||
+    filters.sort !== "highest";
 
   if (loading) {
     return (
@@ -341,6 +396,93 @@ export default function AdminTestimonialsPage() {
         </form>
       )}
 
+      <div className="bg-white border border-brandBorder rounded-2xl shadow-sm p-4 mb-6 flex flex-col gap-3">
+        <div className="flex flex-col md:flex-row gap-3 items-center justify-between">
+          <div className="relative w-full md:w-1/3">
+            <Search className="w-4 h-4 text-zinc-400 absolute left-3 top-1/2 -translate-y-1/2" />
+            <input
+              type="text"
+              aria-label="Search testimonials"
+              value={filters.search}
+              onChange={(e) => setFilters((prev) => ({ ...prev, search: e.target.value }))}
+              placeholder="Search client, role, or quote..."
+              className="w-full bg-zinc-50 border border-brandBorder rounded-lg pl-9 pr-8 py-2 font-sans text-sm text-zinc-900 outline-none focus:border-brandGold"
+            />
+            {filters.search && (
+              <button
+                type="button"
+                onClick={() => setFilters((prev) => ({ ...prev, search: "" }))}
+                aria-label="Clear search"
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-zinc-700 cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            )}
+          </div>
+
+          <div className="flex flex-wrap w-full md:w-auto gap-2.5">
+            <select
+              aria-label="Filter testimonials by status"
+              value={filters.status}
+              onChange={(e) =>
+                setFilters((prev) => ({
+                  ...prev,
+                  status: e.target.value as TestimonialsFilters["status"],
+                }))
+              }
+              className="bg-zinc-50 border border-brandBorder rounded-lg px-3 py-2 font-sans text-sm text-zinc-800 outline-none focus:border-brandGold cursor-pointer"
+            >
+              <option value="all">Status: All</option>
+              <option value="published">Published</option>
+              <option value="hidden">Hidden</option>
+            </select>
+
+            <select
+              aria-label="Filter testimonials by minimum rating"
+              value={filters.minRating}
+              onChange={(e) =>
+                setFilters((prev) => ({
+                  ...prev,
+                  minRating: e.target.value as TestimonialsFilters["minRating"],
+                }))
+              }
+              className="bg-zinc-50 border border-brandBorder rounded-lg px-3 py-2 font-sans text-sm text-zinc-800 outline-none focus:border-brandGold cursor-pointer"
+            >
+              <option value="all">Rating: All</option>
+              <option value="5">5 Stars Only</option>
+              <option value="4">4+ Stars</option>
+              <option value="3">3+ Stars</option>
+            </select>
+
+            <select
+              aria-label="Sort testimonials"
+              value={filters.sort}
+              onChange={(e) =>
+                setFilters((prev) => ({
+                  ...prev,
+                  sort: e.target.value as TestimonialsFilters["sort"],
+                }))
+              }
+              className="bg-zinc-50 border border-brandBorder rounded-lg px-3 py-2 font-sans text-sm text-zinc-800 outline-none focus:border-brandGold cursor-pointer"
+            >
+              <option value="highest">Highest Rated</option>
+              <option value="lowest">Lowest Rated</option>
+              <option value="name">Client Name A → Z</option>
+            </select>
+          </div>
+        </div>
+
+        <FilterPresetsBar
+          presets={presets}
+          onSavePreset={(name) => savePreset(name, filters)}
+          onApplyPreset={(saved) => setFilters(saved)}
+          onDeletePreset={deletePreset}
+          onClearAll={() => setFilters(DEFAULT_TESTIMONIAL_FILTERS)}
+          hasActiveFilters={hasActiveFilters}
+          tone="light"
+        />
+      </div>
+
       <div className="bg-white border border-brandBorder rounded-2xl shadow-sm overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
@@ -354,18 +496,22 @@ export default function AdminTestimonialsPage() {
               </tr>
             </thead>
             <tbody>
-              {items.length === 0 ? (
+              {filteredItems.length === 0 ? (
                 <tr>
                   <td colSpan={5} className="p-12 text-center">
                     <MessageSquare className="w-8 h-8 text-brandMuted/50 mx-auto mb-3" />
-                    <p className="font-serif text-xl text-zinc-900 mb-1">No testimonials yet</p>
+                    <p className="font-serif text-xl text-zinc-900 mb-1">
+                      {items.length === 0 ? "No testimonials yet" : "No matching testimonials"}
+                    </p>
                     <p className="font-sans text-sm text-zinc-500">
-                      Add the first client review to get started.
+                      {items.length === 0
+                        ? "Add the first client review to get started."
+                        : "Try clearing or adjusting your active filters."}
                     </p>
                   </td>
                 </tr>
               ) : (
-                items.map((item) => (
+                filteredItems.map((item) => (
                   <tr
                     key={item.id}
                     className="border-b border-brandBorder last:border-0 hover:bg-brandBg/30 transition-colors"

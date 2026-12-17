@@ -1,36 +1,39 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { withApiHandler } from '@/lib/api/handler';
+import { requireAdminActor } from '@/lib/auth/serverAuth';
 import { createClient } from '@/lib/supabase/server';
-import { handleApiError, AuthenticationError, AuthorizationError } from '@/lib/utils/errors';
+import { validateBody } from '@/lib/utils/validation';
+import { testimonialSchema } from '@/schemas';
 
-export async function GET() {
-  try {
+export const GET = withApiHandler(
+  async (request: NextRequest) => {
+    await requireAdminActor(request);
     const supabase = await createClient();
-    const { data: { user }, error: authError } = await supabase.auth.getUser();
-    if (authError || !user) throw new AuthenticationError();
-    const { data: profile } = await supabase.from('users').select('role').eq('id', user.id).single();
-    if (!profile || profile.role !== 'admin') throw new AuthorizationError();
 
-    const { data, error } = await supabase.from('testimonials').select('*').order('created_at', { ascending: false });
+    const { data, error } = await supabase
+      .from('testimonials')
+      .select('*')
+      .order('created_at', { ascending: false });
     if (error) throw new Error(error.message);
     return NextResponse.json({ success: true, data });
-  } catch (err) {
-    return handleApiError(err);
-  }
-}
+  },
+  { routeName: 'admin.testimonials.list' }
+);
 
-export async function POST(request: NextRequest) {
-  try {
+export const POST = withApiHandler(
+  async (request: NextRequest) => {
+    await requireAdminActor(request);
     const supabase = await createClient();
-    const { data: { user }, error: authError } = await supabase.auth.getUser();
-    if (authError || !user) throw new AuthenticationError();
-    const { data: profile } = await supabase.from('users').select('role').eq('id', user.id).single();
-    if (!profile || profile.role !== 'admin') throw new AuthorizationError();
 
     const body = await request.json();
-    const { data, error } = await supabase.from('testimonials').insert(body).select().single();
+    const validated = validateBody(testimonialSchema, body);
+    const { data, error } = await supabase
+      .from('testimonials')
+      .insert(validated)
+      .select()
+      .single();
     if (error) throw new Error(error.message);
     return NextResponse.json({ success: true, data }, { status: 201 });
-  } catch (err) {
-    return handleApiError(err);
-  }
-}
+  },
+  { routeName: 'admin.testimonials.create' }
+);

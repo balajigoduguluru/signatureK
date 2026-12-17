@@ -1,11 +1,16 @@
 "use client";
 
-import React, { useState, useRef, useEffect, useCallback } from "react";
+import React, { useState, useRef, useEffect, useCallback, useMemo } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
-import { Search, X, Share2, ZoomIn, Info, SlidersHorizontal, Image as ImageIcon, Loader2 } from "lucide-react";
+import { Search, X, Share2, ZoomIn, Info, SlidersHorizontal, Image as ImageIcon, Check } from "lucide-react";
 import Flipbook from "@/components/Flipbook";
+import { FeatureErrorBoundary } from "@/components/FeatureErrorBoundary";
+import { SkeletonCardGrid } from "@/components/Skeleton";
+import { FilterPresetsBar } from "@/components/FilterPresetsBar";
+import { useDebounce } from "@/lib/hooks/useDebounce";
+import { useFilterPresets } from "@/lib/hooks/useFilterPresets";
 import { getPortfolioItems, type PortfolioItem } from "@/lib/api/portfolio";
 
 // Deterministic aspect ratio derived from the item id so the masonry grid keeps
@@ -107,16 +112,33 @@ function BeforeAfterSlider() {
 
 // --- MAIN PAGE COMPONENT ---
 
+interface PortfolioFilters {
+  search: string;
+  category: string;
+  featured: string;
+  sort: "curated" | "title-asc" | "title-desc";
+}
+
+const DEFAULT_FILTERS: PortfolioFilters = {
+  search: "",
+  category: "All",
+  featured: "All",
+  sort: "curated",
+};
+
 export default function PortfolioPage() {
-  const [search, setSearch] = useState("");
-  const [category, setCategory] = useState("All");
-  const [featured, setFeatured] = useState("All");
+  const [filters, setFilters] = useState<PortfolioFilters>(DEFAULT_FILTERS);
+  const debouncedSearch = useDebounce(filters.search, 300);
+  const { presets, savePreset, deletePreset } = useFilterPresets<PortfolioFilters>(
+    "sk-portfolio-presets"
+  );
 
   const [portfolioItems, setPortfolioItems] = useState<PortfolioItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   const [lightboxImg, setLightboxImg] = useState<PortfolioItem | null>(null);
+  const [copiedLink, setCopiedLink] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -138,23 +160,46 @@ export default function PortfolioPage() {
     };
   }, []);
 
-  const categories = Array.from(new Set(portfolioItems.map((i) => i.category)));
+  const categories = useMemo(
+    () => Array.from(new Set(portfolioItems.map((i) => i.category))),
+    [portfolioItems]
+  );
 
-  // Filter Logic
-  const filteredData = portfolioItems.filter((item) => {
-    const matchesSearch =
-      item.title.toLowerCase().includes(search.toLowerCase()) ||
-      item.category.toLowerCase().includes(search.toLowerCase());
-    const matchesCategory = category === "All" || item.category === category;
-    const matchesFeatured =
-      featured === "All" ||
-      (featured === "Featured" ? item.is_featured : !item.is_featured);
-    return matchesSearch && matchesCategory && matchesFeatured;
-  });
+  // Filter & sort logic using 300ms debounced search
+  const filteredData = useMemo(() => {
+    const query = debouncedSearch.trim().toLowerCase();
+    const list = portfolioItems.filter((item) => {
+      const matchesSearch =
+        !query ||
+        item.title.toLowerCase().includes(query) ||
+        item.category.toLowerCase().includes(query) ||
+        (item.description ?? "").toLowerCase().includes(query);
+      const matchesCategory = filters.category === "All" || item.category === filters.category;
+      const matchesFeatured =
+        filters.featured === "All" ||
+        (filters.featured === "Featured" ? item.is_featured : !item.is_featured);
+      return matchesSearch && matchesCategory && matchesFeatured;
+    });
+
+    if (filters.sort === "title-asc") {
+      return [...list].sort((a, b) => a.title.localeCompare(b.title));
+    }
+    if (filters.sort === "title-desc") {
+      return [...list].sort((a, b) => b.title.localeCompare(a.title));
+    }
+    return list;
+  }, [portfolioItems, debouncedSearch, filters.category, filters.featured, filters.sort]);
+
+  const hasActiveFilters =
+    filters.search !== "" ||
+    filters.category !== "All" ||
+    filters.featured !== "All" ||
+    filters.sort !== "curated";
 
   const handleShare = (id: string) => {
     navigator.clipboard.writeText(`${window.location.origin}/portfolio?id=${id}`);
-    alert("Project link copied to clipboard!");
+    setCopiedLink(true);
+    setTimeout(() => setCopiedLink(false), 2000);
   };
 
   const flipbookImages = portfolioItems.slice(0, 6).map((item) => item.image_url);
@@ -170,66 +215,107 @@ export default function PortfolioPage() {
         </p>
 
         {/* INTERACTIVE 3D ALBUM */}
-        <div className="mb-24">
-          <div className="text-center mb-4">
-            <h2 className="font-serif text-3xl text-brandDark mb-2">Interactive Experience</h2>
-            <p className="font-sans text-brandMuted text-sm">Click and drag the corners to flip through a premium sample layout.</p>
+        <FeatureErrorBoundary featureName="3D Flipbook">
+          <div className="mb-24">
+            <div className="text-center mb-4">
+              <h2 className="font-serif text-3xl text-brandDark mb-2">Interactive Experience</h2>
+              <p className="font-sans text-brandMuted text-sm">Click and drag the corners to flip through a premium sample layout.</p>
+            </div>
+            <div className="hidden md:block">
+              {flipbookImages.length > 0 ? (
+                <Flipbook
+                  width={500}
+                  height={350}
+                  images={flipbookImages}
+                />
+              ) : (
+                <div className="w-full aspect-[10/7] max-w-3xl mx-auto flex items-center justify-center bg-brandSurface border border-brandBorder rounded-2xl">
+                  <p className="font-sans text-brandMuted text-sm">Loading sample layout…</p>
+                </div>
+              )}
+            </div>
+            <div className="md:hidden text-center p-8 bg-brandSurface rounded-2xl border border-brandBorder">
+              <p className="font-sans text-brandMuted text-sm">Please view on a larger screen to experience the interactive 3D album flipbook.</p>
+            </div>
           </div>
-          <div className="hidden md:block">
-            {flipbookImages.length > 0 ? (
-              <Flipbook
-                width={500}
-                height={350}
-                images={flipbookImages}
-              />
-            ) : (
-              <div className="w-full aspect-[10/7] max-w-3xl mx-auto flex items-center justify-center bg-brandSurface border border-brandBorder rounded-2xl">
-                <p className="font-sans text-brandMuted text-sm">Loading sample layout…</p>
-              </div>
-            )}
-          </div>
-          <div className="md:hidden text-center p-8 bg-brandSurface rounded-2xl border border-brandBorder">
-            <p className="font-sans text-brandMuted text-sm">Please view on a larger screen to experience the interactive 3D album flipbook.</p>
-          </div>
-        </div>
+        </FeatureErrorBoundary>
 
         {/* Filter Bar */}
-        <div className="bg-brandSurface border border-brandBorder rounded-2xl p-4 flex flex-col md:flex-row gap-4 items-center justify-between shadow-sm sticky top-[90px] z-30">
+        <div className="bg-brandSurface border border-brandBorder rounded-2xl p-4 flex flex-col gap-3 shadow-sm sticky top-[90px] z-30">
+          <div className="flex flex-col md:flex-row gap-4 items-center justify-between">
+            <div className="relative w-full md:w-1/3">
+              <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-brandMuted" />
+              <input
+                type="text"
+                aria-label="Search albums"
+                placeholder="Search albums..."
+                value={filters.search}
+                onChange={(e) => setFilters((prev) => ({ ...prev, search: e.target.value }))}
+                className="w-full bg-brandBg border border-brandBorder rounded-xl pl-11 pr-9 py-2.5 font-sans text-sm outline-none focus:border-brandGold transition-colors"
+              />
+              {filters.search && (
+                <button
+                  type="button"
+                  onClick={() => setFilters((prev) => ({ ...prev, search: "" }))}
+                  aria-label="Clear search"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-brandMuted hover:text-brandDark cursor-pointer"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              )}
+            </div>
 
-          <div className="relative w-full md:w-1/3">
-            <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-brandMuted" />
-            <input
-              type="text"
-              placeholder="Search albums..."
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              className="w-full bg-brandBg border border-brandBorder rounded-xl pl-11 pr-4 py-2.5 font-sans text-sm outline-none focus:border-brandGold transition-colors"
-            />
+            <div className="flex flex-wrap w-full md:w-auto gap-3">
+              <select
+                aria-label="Filter by category"
+                value={filters.category}
+                onChange={(e) => setFilters((prev) => ({ ...prev, category: e.target.value }))}
+                className="bg-brandBg border border-brandBorder rounded-xl px-4 py-2.5 font-sans text-sm text-brandDark outline-none focus:border-brandGold transition-colors cursor-pointer"
+              >
+                <option value="All">Category: All</option>
+                {categories.map((c) => (
+                  <option key={c} value={c}>{c}</option>
+                ))}
+              </select>
+
+              <select
+                aria-label="Filter by featured status"
+                value={filters.featured}
+                onChange={(e) => setFilters((prev) => ({ ...prev, featured: e.target.value }))}
+                className="bg-brandBg border border-brandBorder rounded-xl px-4 py-2.5 font-sans text-sm text-brandDark outline-none focus:border-brandGold transition-colors cursor-pointer"
+              >
+                <option value="All">Projects: All</option>
+                <option value="Featured">Featured</option>
+                <option value="Standard">Standard</option>
+              </select>
+
+              <select
+                aria-label="Sort portfolio projects"
+                value={filters.sort}
+                onChange={(e) =>
+                  setFilters((prev) => ({
+                    ...prev,
+                    sort: e.target.value as PortfolioFilters["sort"],
+                  }))
+                }
+                className="bg-brandBg border border-brandBorder rounded-xl px-4 py-2.5 font-sans text-sm text-brandDark outline-none focus:border-brandGold transition-colors cursor-pointer"
+              >
+                <option value="curated">Sort: Curated</option>
+                <option value="title-asc">Title: A → Z</option>
+                <option value="title-desc">Title: Z → A</option>
+              </select>
+            </div>
           </div>
 
-          <div className="flex flex-wrap w-full md:w-auto gap-3">
-            <select
-              value={category}
-              onChange={(e) => setCategory(e.target.value)}
-              className="bg-brandBg border border-brandBorder rounded-xl px-4 py-2.5 font-sans text-sm text-brandDark outline-none focus:border-brandGold transition-colors cursor-pointer"
-            >
-              <option value="All">Category</option>
-              {categories.map((c) => (
-                <option key={c} value={c}>{c}</option>
-              ))}
-            </select>
-
-            <select
-              value={featured}
-              onChange={(e) => setFeatured(e.target.value)}
-              className="bg-brandBg border border-brandBorder rounded-xl px-4 py-2.5 font-sans text-sm text-brandDark outline-none focus:border-brandGold transition-colors cursor-pointer"
-            >
-              <option value="All">All Projects</option>
-              <option value="Featured">Featured</option>
-              <option value="Standard">Standard</option>
-            </select>
-          </div>
-
+          <FilterPresetsBar
+            presets={presets}
+            onSavePreset={(name) => savePreset(name, filters)}
+            onApplyPreset={(saved) => setFilters(saved)}
+            onDeletePreset={deletePreset}
+            onClearAll={() => setFilters(DEFAULT_FILTERS)}
+            hasActiveFilters={hasActiveFilters}
+            tone="dark"
+          />
         </div>
       </div>
 
@@ -240,25 +326,24 @@ export default function PortfolioPage() {
 
       {/* MASONRY GALLERY GRID */}
       <div className="max-w-7xl mx-auto px-6">
-        {loading ? (
-          <div className="flex items-center justify-center py-32">
-            <Loader2 className="w-10 h-10 animate-spin text-brandGold" />
-          </div>
-        ) : error ? (
-          <div className="text-center py-32 border border-dashed border-brandBorder rounded-3xl">
-            <ImageIcon className="w-12 h-12 text-brandMuted/50 mx-auto mb-4" />
-            <h3 className="font-serif text-2xl text-brandDark mb-2">Unable to load the gallery</h3>
-            <p className="font-sans text-brandMuted text-sm">{error}</p>
-          </div>
-        ) : filteredData.length === 0 ? (
-          <div className="text-center py-32 border border-dashed border-brandBorder rounded-3xl">
-            <ImageIcon className="w-12 h-12 text-brandMuted/50 mx-auto mb-4" />
-            <h3 className="font-serif text-2xl text-brandDark mb-2">No projects found</h3>
-            <p className="font-sans text-brandMuted text-sm">Try adjusting your filters to see more results.</p>
-            <button onClick={() => { setSearch(""); setCategory("All"); setFeatured("All"); }} className="mt-6 text-brandGold font-sans text-sm font-semibold hover:underline">Clear Filters</button>
-          </div>
-        ) : (
-          <div className="columns-1 md:columns-2 lg:columns-3 gap-6 space-y-6">
+        <FeatureErrorBoundary featureName="Gallery Grid">
+          {loading ? (
+            <SkeletonCardGrid count={6} />
+          ) : error ? (
+            <div className="text-center py-32 border border-dashed border-brandBorder rounded-3xl">
+              <ImageIcon className="w-12 h-12 text-brandMuted/50 mx-auto mb-4" />
+              <h3 className="font-serif text-2xl text-brandDark mb-2">Unable to load the gallery</h3>
+              <p className="font-sans text-brandMuted text-sm">{error}</p>
+            </div>
+          ) : filteredData.length === 0 ? (
+            <div className="text-center py-32 border border-dashed border-brandBorder rounded-3xl">
+              <ImageIcon className="w-12 h-12 text-brandMuted/50 mx-auto mb-4" />
+              <h3 className="font-serif text-2xl text-brandDark mb-2">No projects found</h3>
+              <p className="font-sans text-brandMuted text-sm">Try adjusting your filters to see more results.</p>
+              <button onClick={() => setFilters(DEFAULT_FILTERS)} className="mt-6 text-brandGold font-sans text-sm font-semibold hover:underline cursor-pointer">Clear Filters</button>
+            </div>
+          ) : (
+            <div className="columns-1 md:columns-2 lg:columns-3 gap-6 space-y-6">
             <AnimatePresence>
               {filteredData.map((item) => (
                 <motion.div
@@ -267,35 +352,47 @@ export default function PortfolioPage() {
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, scale: 0.9 }}
                   key={item.id}
-                  className={`relative w-full rounded-2xl overflow-hidden bg-brandSurface border border-brandBorder group cursor-pointer break-inside-avoid ${deriveAspect(item.id)}`}
+                  role="button"
+                  tabIndex={0}
+                  aria-label={`View monograph plate: ${item.title}`}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" || e.key === " ") {
+                      e.preventDefault();
+                      setLightboxImg(item);
+                    }
+                  }}
+                  className={`relative w-full rounded-[4px] bg-brandSurface border border-brandBorder group cursor-pointer break-inside-avoid focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-accent-signature ${deriveAspect(item.id)}`}
                   onClick={() => setLightboxImg(item)}
                 >
-                  <Image
-                    src={item.image_url}
-                    alt={item.title}
-                    fill
-                    className="object-cover transition-transform duration-700 group-hover:scale-105"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-brandDark/90 via-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-end p-6">
-                    <div className="translate-y-4 group-hover:translate-y-0 transition-transform duration-300">
-                      <span className="text-brandGold font-sans text-[0.65rem] tracking-widest uppercase mb-2 block">{item.category}</span>
-                      <h3 className="text-brandSurface font-serif text-2xl mb-3">{item.title}</h3>
-                      <div className="flex flex-wrap gap-2">
-                        {item.is_featured && (
-                          <span className="bg-brandGold/90 backdrop-blur-md px-2 py-1 rounded text-brandDark font-sans text-xs font-semibold">Featured</span>
-                        )}
+                  <div className="absolute inset-0 rounded-[4px] overflow-hidden">
+                    <Image
+                      src={item.image_url}
+                      alt={item.title}
+                      fill
+                      className="object-cover transition-transform duration-700 motion-reduce:transform-none motion-reduce:transition-none group-hover:scale-105"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-brandDark/90 via-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-end p-6">
+                      <div className="translate-y-4 group-hover:translate-y-0 transition-transform duration-300 motion-reduce:transform-none">
+                        <span className="text-brandGold font-sans text-[0.65rem] tracking-widest uppercase mb-2 block">{item.category}</span>
+                        <h3 className="text-brandSurface font-serif text-2xl mb-3 pb-0.5">{item.title}</h3>
+                        <div className="flex flex-wrap gap-2">
+                          {item.is_featured && (
+                            <span className="bg-brandGold/90 backdrop-blur-md px-2 py-0.5 rounded-[2px] text-brandDark font-sans text-xs font-semibold">Featured</span>
+                          )}
+                        </div>
                       </div>
                     </div>
-                  </div>
 
-                  <div className="absolute top-4 right-4 bg-black/30 backdrop-blur-md p-2 rounded-full opacity-0 group-hover:opacity-100 transition-opacity duration-300 hover:bg-brandGold">
-                    <ZoomIn className="w-4 h-4 text-white" />
+                    <div className="absolute top-4 right-4 bg-black/40 backdrop-blur-md p-2 rounded-[2px] opacity-0 group-hover:opacity-100 transition-opacity duration-300 hover:bg-brandGold">
+                      <ZoomIn className="w-4 h-4 text-white" />
+                    </div>
                   </div>
                 </motion.div>
               ))}
             </AnimatePresence>
           </div>
         )}
+        </FeatureErrorBoundary>
       </div>
 
       {/* LIGHTBOX MODAL */}
@@ -359,9 +456,10 @@ export default function PortfolioPage() {
                   </Link>
                   <button
                     onClick={() => handleShare(lightboxImg.id)}
-                    className="w-12 h-12 flex items-center justify-center border border-brandBorder rounded-xl hover:border-brandGold transition-colors text-brandDark hover:text-brandGold"
+                    aria-label={copiedLink ? "Link copied" : "Copy project link"}
+                    className="w-12 h-12 flex items-center justify-center border border-brandBorder rounded-xl hover:border-brandGold transition-colors text-brandDark hover:text-brandGold cursor-pointer"
                   >
-                    <Share2 className="w-4 h-4" />
+                    {copiedLink ? <Check className="w-4 h-4 text-brandGold" /> : <Share2 className="w-4 h-4" />}
                   </button>
                 </div>
               </div>

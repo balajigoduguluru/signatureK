@@ -1,39 +1,49 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { withApiHandler } from '@/lib/api/handler';
+import { requireAdminActor } from '@/lib/auth/serverAuth';
+import { invalidatePortfolioCache } from '@/lib/cache/redisCache';
 import { createClient } from '@/lib/supabase/server';
-import { handleApiError, AuthenticationError, AuthorizationError, NotFoundError } from '@/lib/utils/errors';
+import { NotFoundError } from '@/lib/utils/errors';
+import { validateBody } from '@/lib/utils/validation';
+import { portfolioSchema } from '@/schemas';
 
-export async function PATCH(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
-  try {
-    const id = (await params).id;
+export const PATCH = withApiHandler<{ id: string }>(
+  async (request: NextRequest, { params }) => {
+    const { id } = await params;
+    await requireAdminActor(request);
     const supabase = await createClient();
-    const { data: { user }, error: authError } = await supabase.auth.getUser();
-    if (authError || !user) throw new AuthenticationError();
-    const { data: profile } = await supabase.from('users').select('role').eq('id', user.id).single();
-    if (!profile || profile.role !== 'admin') throw new AuthorizationError();
 
     const body = await request.json();
-    const { data, error } = await supabase.from('portfolio').update(body).eq('id', id).select().single();
+    const validated = validateBody(portfolioSchema.partial(), body);
+    const { data, error } = await supabase
+      .from('portfolio')
+      .update(validated)
+      .eq('id', id)
+      .select()
+      .single();
     if (error) throw new Error(error.message);
     if (!data) throw new NotFoundError();
-    return NextResponse.json({ success: true, data });
-  } catch (err) {
-    return handleApiError(err);
-  }
-}
 
-export async function DELETE(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
-  try {
-    const id = (await params).id;
+    await invalidatePortfolioCache();
+    return NextResponse.json({ success: true, data });
+  },
+  { routeName: 'admin.portfolio.update' }
+);
+
+export const DELETE = withApiHandler<{ id: string }>(
+  async (request: NextRequest, { params }) => {
+    const { id } = await params;
+    await requireAdminActor(request);
     const supabase = await createClient();
-    const { data: { user }, error: authError } = await supabase.auth.getUser();
-    if (authError || !user) throw new AuthenticationError();
-    const { data: profile } = await supabase.from('users').select('role').eq('id', user.id).single();
-    if (!profile || profile.role !== 'admin') throw new AuthorizationError();
 
     const { error } = await supabase.from('portfolio').delete().eq('id', id);
     if (error) throw new Error(error.message);
-    return NextResponse.json({ success: true, data: { message: 'Deleted successfully' } });
-  } catch (err) {
-    return handleApiError(err);
-  }
-}
+
+    await invalidatePortfolioCache();
+    return NextResponse.json({
+      success: true,
+      data: { message: 'Deleted successfully' },
+    });
+  },
+  { routeName: 'admin.portfolio.delete' }
+);

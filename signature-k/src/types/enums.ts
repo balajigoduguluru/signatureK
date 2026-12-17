@@ -1,4 +1,4 @@
-export type UserRole = 'admin' | 'client';
+export type UserRole = 'client' | 'admin' | 'superadmin';
 export type OrderStatus = 'awaiting_design' | 'in_design' | 'review' | 'revision_requested' | 'approved' | 'printing' | 'quality_check' | 'dispatched' | 'delivered';
 export type DesignTier = 'basic' | 'standard' | 'premium';
 export type EnquirySource = 'website' | 'whatsapp' | 'referral';

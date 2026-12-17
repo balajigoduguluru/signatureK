@@ -24,6 +24,8 @@ import {
   STATUS_STYLES,
   formatDate,
 } from "../shared";
+import { usePreferences } from "@/components/PreferencesProvider";
+import { PreferenceControls } from "@/components/PreferenceControls";
 
 /** Mirrors the server-side Google Drive link rule (see src/lib/utils/validation.ts). */
 const DRIVE_LINK_REGEX = /^https:\/\/(drive\.google\.com|docs\.google\.com)\/.*$/;
@@ -89,6 +91,7 @@ function FormField({
 /* ------------------------------------------------------------------ */
 
 function NewOrderForm({ onCreated }: { onCreated: () => void }) {
+  const { formatSize, t } = usePreferences();
   const [pricing, setPricing] = useState<PricingRow[] | null>(null);
   const [pricingError, setPricingError] = useState<string | null>(null);
   const [form, setForm] = useState<OrderFormState>(EMPTY_FORM);
@@ -229,10 +232,9 @@ function NewOrderForm({ onCreated }: { onCreated: () => void }) {
           <Plus className="w-5 h-5" />
         </div>
         <div>
-          <h2 className="font-serif text-2xl text-brandDark">New Order</h2>
+          <h2 className="font-serif text-2xl text-brandDark">{t.orders.newOrder}</h2>
           <p className="font-sans text-sm text-brandMuted">
-            Share your album specs and a Google Drive folder of photos to get
-            started.
+            {t.orders.newOrderSubtitle}
           </p>
         </div>
       </div>
@@ -260,7 +262,7 @@ function NewOrderForm({ onCreated }: { onCreated: () => void }) {
 
       <form onSubmit={handleSubmit} className="grid grid-cols-1 md:grid-cols-2 gap-6">
         <FormField
-          label="Design tier"
+          label={t.orders.designTier}
           htmlFor="design_tier"
           required
           hint="Includes revisions as shown in brackets."
@@ -282,7 +284,7 @@ function NewOrderForm({ onCreated }: { onCreated: () => void }) {
         </FormField>
 
         <FormField
-          label="Print collection"
+          label={t.orders.printCollection}
           htmlFor="print_collection"
           required
           error={fieldErrors.print_collection}
@@ -311,7 +313,7 @@ function NewOrderForm({ onCreated }: { onCreated: () => void }) {
           )}
         </FormField>
 
-        <FormField label="Finish" htmlFor="finish" required error={fieldErrors.finish}>
+        <FormField label={t.orders.finish} htmlFor="finish" required error={fieldErrors.finish}>
           <select
             id="finish"
             value={form.finish}
@@ -330,7 +332,7 @@ function NewOrderForm({ onCreated }: { onCreated: () => void }) {
           </select>
         </FormField>
 
-        <FormField label="Size" htmlFor="size_tier" required error={fieldErrors.size_tier}>
+        <FormField label={t.orders.size} htmlFor="size_tier" required error={fieldErrors.size_tier}>
           <select
             id="size_tier"
             value={form.size_tier}
@@ -343,7 +345,7 @@ function NewOrderForm({ onCreated }: { onCreated: () => void }) {
             </option>
             {sizes.map((size) => (
               <option key={size} value={size}>
-                {size}
+                {formatSize(size)}
               </option>
             ))}
           </select>
@@ -396,7 +398,7 @@ function NewOrderForm({ onCreated }: { onCreated: () => void }) {
             disabled={submitting || !pricingPublished}
             className="inline-flex items-center gap-2 px-6 py-3 rounded-lg bg-brandGold text-black font-sans text-sm font-semibold hover:bg-brandGoldHover transition-colors disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
           >
-            {submitting ? "Placing order…" : "Place order"}
+            {submitting ? t.orders.placingOrder : t.orders.placeOrder}
           </button>
           {!pricingPublished && (
             <span className="font-sans text-xs text-brandMuted">
@@ -422,6 +424,7 @@ function OrderDetailModal({
   onClose: () => void;
   onRevisionSubmitted: () => void;
 }) {
+  const { formatSize, t } = usePreferences();
   const [order, setOrder] = useState<Order | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -510,7 +513,7 @@ function OrderDetailModal({
       >
         <div className="sticky top-0 bg-brandSurface px-6 py-5 border-b border-brandBorder flex items-center justify-between">
           <h2 className="font-serif text-2xl text-brandDark">
-            {order ? order.order_code : "Order details"}
+            {order ? order.order_code : t.orders.orderDetails}
           </h2>
           <button
             onClick={onClose}
@@ -548,14 +551,14 @@ function OrderDetailModal({
                   {order.design_tier} tier
                 </span>
                 <span className="font-sans text-xs text-brandMuted">
-                  Placed {formatDate(order.created_at)}
+                  {t.orders.placedOn} {formatDate(order.created_at)}
                 </span>
               </div>
 
               <dl className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-4 mb-6">
                 <div>
                   <dt className="font-sans text-xs uppercase tracking-wider text-brandMuted mb-1">
-                    Print collection
+                    {t.orders.printCollection}
                   </dt>
                   <dd className="font-sans text-sm text-brandDark capitalize">
                     {order.print_collection}
@@ -563,7 +566,7 @@ function OrderDetailModal({
                 </div>
                 <div>
                   <dt className="font-sans text-xs uppercase tracking-wider text-brandMuted mb-1">
-                    Finish
+                    {t.orders.finish}
                   </dt>
                   <dd className="font-sans text-sm text-brandDark capitalize">
                     {order.finish}
@@ -571,19 +574,19 @@ function OrderDetailModal({
                 </div>
                 <div>
                   <dt className="font-sans text-xs uppercase tracking-wider text-brandMuted mb-1">
-                    Size
+                    {t.orders.size}
                   </dt>
-                  <dd className="font-sans text-sm text-brandDark">{order.size_tier}</dd>
+                  <dd className="font-sans text-sm text-brandDark">{formatSize(order.size_tier)}</dd>
                 </div>
                 <div>
                   <dt className="font-sans text-xs uppercase tracking-wider text-brandMuted mb-1">
-                    Sheets
+                    {t.orders.sheets}
                   </dt>
                   <dd className="font-sans text-sm text-brandDark">{order.sheet_count}</dd>
                 </div>
                 <div>
                   <dt className="font-sans text-xs uppercase tracking-wider text-brandMuted mb-1">
-                    Revisions
+                    {t.orders.revisions}
                   </dt>
                   <dd className="font-sans text-sm text-brandDark">
                     {order.revisions_used} of {order.revisions_included} used
@@ -601,21 +604,29 @@ function OrderDetailModal({
                 )}
                 <div className="sm:col-span-2">
                   <dt className="font-sans text-xs uppercase tracking-wider text-brandMuted mb-1">
-                    Photos
+                    {t.orders.photos}
                   </dt>
                   <dd>
-                    <a
-                      href={order.drive_link}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 font-sans text-sm text-brandGold hover:text-brandGoldHover transition-colors"
-                    >
-                      Open Google Drive folder
-                      <ExternalLink className="w-3.5 h-3.5" />
-                    </a>
-                    {!order.drive_access_ok && (
-                      <span className="ml-2 font-sans text-xs text-brandMuted">
-                        (access not yet confirmed)
+                    {order.drive_link ? (
+                      <>
+                        <a
+                          href={order.drive_link}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1.5 font-sans text-sm text-brandGold hover:text-brandGoldHover transition-colors"
+                        >
+                          {t.orders.openDrive}
+                          <ExternalLink className="w-3.5 h-3.5" />
+                        </a>
+                        {!order.drive_access_ok && (
+                          <span className="ml-2 font-sans text-xs text-brandMuted">
+                            (access not yet confirmed)
+                          </span>
+                        )}
+                      </>
+                    ) : (
+                      <span className="font-sans text-xs text-brandMuted">
+                        Source media removed under 30-day post-delivery retention policy
                       </span>
                     )}
                   </dd>
@@ -623,7 +634,7 @@ function OrderDetailModal({
                 {order.notes && (
                   <div className="sm:col-span-2">
                     <dt className="font-sans text-xs uppercase tracking-wider text-brandMuted mb-1">
-                      Notes
+                      {t.orders.notes}
                     </dt>
                     <dd className="font-sans text-sm text-brandDark whitespace-pre-line">
                       {order.notes}
@@ -635,7 +646,7 @@ function OrderDetailModal({
               {/* Revision request */}
               <div className="border-t border-brandBorder pt-6">
                 <h3 className="font-serif text-lg text-brandDark mb-2">
-                  Request a revision
+                  {t.orders.requestRevision}
                 </h3>
                 {revisionsExhausted ? (
                   <p className="font-sans text-sm text-brandMuted">
@@ -671,7 +682,7 @@ function OrderDetailModal({
                       className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-brandGold text-black font-sans text-sm font-semibold hover:bg-brandGoldHover transition-colors disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
                     >
                       <MessageSquare className="w-4 h-4" />
-                      {submittingRevision ? "Submitting…" : "Submit revision"}
+                      {submittingRevision ? t.orders.submitting : t.orders.submitRevision}
                     </button>
                   </>
                 )}
@@ -689,6 +700,7 @@ function OrderDetailModal({
 /* ------------------------------------------------------------------ */
 
 export default function PortalOrdersPage() {
+  const { formatSize, t } = usePreferences();
   const [orders, setOrders] = useState<Order[] | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -726,13 +738,16 @@ export default function PortalOrdersPage() {
 
   return (
     <>
-      <div className="mb-8">
-        <h1 className="font-serif text-3xl md:text-4xl text-brandDark mb-2">
-          My Orders
-        </h1>
-        <p className="font-sans text-brandMuted">
-          Place a new album order or track the progress of existing ones.
-        </p>
+      <div className="mb-8 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div>
+          <h1 className="font-serif text-3xl md:text-4xl text-brandDark mb-2">
+            {t.orders.myOrders}
+          </h1>
+          <p className="font-sans text-brandMuted">
+            {t.orders.myOrdersSubtitle}
+          </p>
+        </div>
+        <PreferenceControls compact />
       </div>
 
       <NewOrderForm onCreated={handleOrderCreated} />
@@ -752,7 +767,7 @@ export default function PortalOrdersPage() {
         <div className="bg-brandSurface border border-brandBorder rounded-2xl overflow-hidden">
           <div className="px-6 py-5 border-b border-brandBorder">
             <h2 className="font-serif text-xl text-brandDark">
-              Order history
+              {t.orders.orderHistory}
             </h2>
           </div>
           <div className="overflow-x-auto">
@@ -763,16 +778,16 @@ export default function PortalOrdersPage() {
                     Order
                   </th>
                   <th className="px-6 py-3 font-sans text-xs font-semibold uppercase tracking-wider text-brandMuted">
-                    Placed On
+                    {t.orders.placedOn}
                   </th>
                   <th className="px-6 py-3 font-sans text-xs font-semibold uppercase tracking-wider text-brandMuted">
-                    Sheets
+                    {t.orders.sheets}
                   </th>
                   <th className="px-6 py-3 font-sans text-xs font-semibold uppercase tracking-wider text-brandMuted">
-                    Revisions
+                    {t.orders.revisions}
                   </th>
                   <th className="px-6 py-3 font-sans text-xs font-semibold uppercase tracking-wider text-brandMuted">
-                    Status
+                    {t.orders.status}
                   </th>
                   <th className="px-6 py-3 font-sans text-xs font-semibold uppercase tracking-wider text-brandMuted">
                     <span className="sr-only">Actions</span>
@@ -790,7 +805,7 @@ export default function PortalOrdersPage() {
                         {order.order_code}
                       </p>
                       <p className="font-sans text-xs text-brandMuted capitalize">
-                        {order.design_tier} · {order.finish}
+                        {order.design_tier} · {order.finish} · {formatSize(order.size_tier)}
                       </p>
                     </td>
                     <td className="px-6 py-4 font-sans text-sm text-brandMuted">
@@ -804,7 +819,7 @@ export default function PortalOrdersPage() {
                     </td>
                     <td className="px-6 py-4">
                       <span
-                        className={`inline-flex items-center px-3 py-1 rounded-full border font-sans text-xs font-medium ${STATUS_STYLES[order.status]}`}
+                        className={`inline-flex items-center px-2.5 py-0.5 rounded-[2px] border font-sans text-xs font-medium ${STATUS_STYLES[order.status]}`}
                       >
                         {STATUS_LABELS[order.status]}
                       </span>
@@ -814,7 +829,7 @@ export default function PortalOrdersPage() {
                         onClick={() => setSelectedId(order.id)}
                         className="font-sans text-sm text-brandGold hover:text-brandGoldHover transition-colors cursor-pointer"
                       >
-                        View details
+                        {t.orders.viewDetails}
                       </button>
                     </td>
                   </tr>

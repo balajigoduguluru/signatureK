@@ -1,30 +1,48 @@
 import React, { ButtonHTMLAttributes, forwardRef } from 'react';
+import { Loader2 } from 'lucide-react';
 
 export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
-  variant?: 'primary' | 'secondary' | 'outline' | 'ghost';
+  variant?: 'primary' | 'secondary' | 'outline' | 'ghost' | 'atelier';
   size?: 'sm' | 'md' | 'lg';
   fullWidth?: boolean;
+  loading?: boolean;
 }
 
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
-  ({ className = '', variant = 'primary', size = 'md', fullWidth = false, children, ...props }, ref) => {
-    const baseStyles = 'inline-flex items-center justify-center rounded-sm font-medium transition-all duration-150 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:opacity-50 disabled:cursor-not-allowed';
+  (
+    {
+      className = '',
+      variant = 'primary',
+      size = 'md',
+      fullWidth = false,
+      loading = false,
+      children,
+      disabled,
+      ...props
+    },
+    ref
+  ) => {
+    // Zero-pill discipline: 2px rounded corners, solid 1px keyboard focus, reduced-motion compliant
+    const baseStyles =
+      'inline-flex items-center justify-center rounded-[2px] font-sans font-medium transition-all duration-150 cursor-pointer focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-accent-signature disabled:opacity-40 disabled:cursor-not-allowed disabled:pointer-events-none active:scale-[0.99] motion-reduce:transform-none motion-reduce:transition-none select-none';
 
     const variants: Record<NonNullable<ButtonProps['variant']>, string> = {
       primary:
-        'bg-gold text-on-primary shadow-[inset_0_1px_0_rgba(255,255,255,0.25)] hover:-translate-y-0.5 hover:shadow-sm active:translate-y-0',
+        'bg-accent-signature text-ink-on-accent border border-accent-signature-active/40 shadow-plate hover:bg-accent-signature-hover hover:-translate-y-0.5 active:translate-y-0 active:scale-100 font-semibold tracking-wide',
+      atelier:
+        'bg-accent-signature text-ink-on-accent border border-accent-signature-active/40 uppercase tracking-[0.14em] text-xs font-semibold shadow-plate hover:bg-accent-signature-hover hover:-translate-y-0.5 active:translate-y-0',
       secondary:
-        'bg-transparent text-foreground border border-border hover:border-gold hover:text-gold',
+        'bg-surface-elevated text-ink-primary border border-hairline hover:border-hairline-strong hover:bg-surface-gallery hover:text-ink-primary',
       outline:
-        'bg-transparent text-gold border border-gold hover:bg-gold hover:text-on-primary',
+        'bg-transparent text-accent-signature-text border border-accent-signature/60 hover:border-accent-signature hover:bg-accent-signature/10',
       ghost:
-        'bg-transparent text-muted hover:text-foreground hover:bg-surface-1',
+        'bg-transparent text-ink-muted hover:text-ink-primary hover:bg-surface-gallery',
     };
 
     const sizes: Record<NonNullable<ButtonProps['size']>, string> = {
-      sm: 'px-3 py-1.5 text-sm',
-      md: 'px-6 py-3 text-sm',
-      lg: 'px-8 py-4 text-base',
+      sm: 'px-3 py-1.5 text-xs',
+      md: 'px-5 py-2.5 text-sm',
+      lg: 'px-7 py-3.5 text-base',
     };
 
     const widthClass = fullWidth ? 'w-full' : '';
@@ -32,10 +50,18 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
     return (
       <button
         ref={ref}
+        disabled={disabled || loading}
         className={`${baseStyles} ${variants[variant]} ${sizes[size]} ${widthClass} ${className}`}
         {...props}
       >
-        {children}
+        {loading ? (
+          <span className="inline-flex items-center gap-2">
+            <Loader2 className="w-4 h-4 animate-spin motion-reduce:animate-none text-current" />
+            <span>{children}</span>
+          </span>
+        ) : (
+          children
+        )}
       </button>
     );
   }

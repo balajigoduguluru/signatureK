@@ -146,15 +146,15 @@ export const ORDER_STATUS_LABELS: Record<OrderStatus, string> = {
 };
 
 export const ORDER_STATUS_BADGE_CLASSES: Record<OrderStatus, string> = {
-  awaiting_design: "bg-gray-100 text-gray-700",
-  in_design: "bg-blue-50 text-blue-700",
-  review: "bg-orange-50 text-orange-700",
-  revision_requested: "bg-amber-50 text-amber-700",
-  approved: "bg-emerald-50 text-emerald-700",
-  printing: "bg-indigo-50 text-indigo-700",
-  quality_check: "bg-purple-50 text-purple-700",
-  dispatched: "bg-cyan-50 text-cyan-700",
-  delivered: "bg-green-50 text-green-700",
+  awaiting_design: "bg-status-neutral-bg text-status-neutral-fg border-status-neutral-border",
+  in_design: "bg-status-info-bg text-status-info-fg border-status-info-border",
+  review: "bg-status-warning-bg text-status-warning-fg border-status-warning-border",
+  revision_requested: "bg-status-warning-bg text-status-warning-fg border-status-warning-border",
+  approved: "bg-status-info-bg text-status-info-fg border-status-info-border",
+  printing: "bg-status-info-bg text-status-info-fg border-status-info-border",
+  quality_check: "bg-status-info-bg text-status-info-fg border-status-info-border",
+  dispatched: "bg-status-success-bg text-status-success-fg border-status-success-border",
+  delivered: "bg-status-success-bg text-status-success-fg border-status-success-border",
 };
 
 export function formatDesignTier(tier: string): string {

@@ -70,3 +70,51 @@ export function getRate(
   );
   return match ? match.rate : null;
 }
+
+export const MIN_SHEET_COUNT = 10;
+export const MAX_SHEET_COUNT = 100;
+export const DEFAULT_SHEET_COUNT = 30;
+export const SHEET_PRESETS = [20, 30, 40, 60, 80] as const;
+
+export function clampSheetCount(value: number): number {
+  if (!Number.isFinite(value)) return DEFAULT_SHEET_COUNT;
+  return Math.min(MAX_SHEET_COUNT, Math.max(MIN_SHEET_COUNT, Math.round(value)));
+}
+
+export interface QuoteBreakdown {
+  ratePerSheet: number | null;
+  sheetCount: number;
+  pageCount: number;
+  estimatedTotal: number | null;
+  estimatedPhotosMin: number;
+  estimatedPhotosMax: number;
+}
+
+export function calculateQuoteBreakdown(
+  rows: PricingRow[],
+  params: {
+    tier: string;
+    collection: string;
+    finish: string;
+    size: string;
+    sheetCount: number;
+  }
+): QuoteBreakdown {
+  const safeSheets = clampSheetCount(params.sheetCount);
+  const ratePerSheet = getRate(
+    rows,
+    params.tier,
+    params.collection,
+    params.finish,
+    params.size
+  );
+  return {
+    ratePerSheet,
+    sheetCount: safeSheets,
+    pageCount: safeSheets * 2,
+    estimatedTotal: ratePerSheet !== null ? ratePerSheet * safeSheets : null,
+    estimatedPhotosMin: safeSheets * 2,
+    estimatedPhotosMax: safeSheets * 3,
+  };
+}
+

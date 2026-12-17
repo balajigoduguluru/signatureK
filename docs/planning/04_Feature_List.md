@@ -36,6 +36,9 @@
 - Search & Filters (Global, Portfolio, Orders)
 - Role-based Access Control (admin, client)
 - In-App & Email Notifications
+- Branded Quotation & Invoice PDF Generation (`pdfkit`) with Itemized Tax Breakdowns
+- Signature-Verified Idempotent Payment Webhooks (Razorpay & Stripe)
+- Automated 30-Day Post-Delivery Media Retention Cron with Compliance Audit Logs
 
 ---
 *© Signature K — Prepared by balajigoduguluru*

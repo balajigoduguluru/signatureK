@@ -2,7 +2,16 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Bell, MessageSquare, ShoppingBag } from "lucide-react";
+import {
+  Bell,
+  MessageSquare,
+  ShoppingBag,
+  ShieldCheck,
+  Download,
+  ChevronRight,
+  Sparkles,
+  HelpCircle,
+} from "lucide-react";
 import {
   getCurrentUser,
   listNotifications,
@@ -49,18 +58,18 @@ function KpiCard({
   icon: React.ReactNode;
 }) {
   return (
-    <div className="bg-brandSurface border border-brandBorder rounded-2xl p-6 flex items-center gap-4">
-      <div className="w-12 h-12 rounded-full bg-brandBg flex items-center justify-center text-brandGold border border-brandBorder">
-        {icon}
-      </div>
-      <div>
-        <p className="font-sans text-xs font-semibold uppercase tracking-wider text-brandMuted mb-1">
+    <div className="p-5 sm:p-6 flex flex-col justify-between gap-3">
+      <div className="flex items-center justify-between gap-2">
+        <p className="font-mono text-[10px] font-medium uppercase tracking-[0.16em] text-ink-muted">
           {label}
         </p>
-        <p className="font-serif text-3xl text-brandDark leading-none">
-          {value}
-        </p>
+        <div className="w-8 h-8 rounded-[2px] bg-surface-canvas flex items-center justify-center text-accent-signature-text border border-hairline flex-shrink-0">
+          {icon}
+        </div>
       </div>
+      <p className="font-serif text-3xl text-ink-primary leading-none tabular-nums font-normal pb-0.5">
+        {value}
+      </p>
     </div>
   );
 }
@@ -111,48 +120,157 @@ export default function PortalDashboardPage() {
 
   const kpis = [
     {
-      label: "Active Orders",
+      label: "Active Monographs",
       value: activeOrders,
-      icon: <ShoppingBag className="w-5 h-5" />,
+      icon: <ShoppingBag className="w-4 h-4" />,
     },
     {
-      label: "Pending Revisions",
+      label: "Proof Reviews",
       value: pendingRevisions,
-      icon: <MessageSquare className="w-5 h-5" />,
+      icon: <MessageSquare className="w-4 h-4" />,
     },
     {
-      label: "Unread Notifications",
+      label: "Studio Notes",
       value: unreadCount,
-      icon: <Bell className="w-5 h-5" />,
+      icon: <Bell className="w-4 h-4" />,
     },
   ];
 
+  const primaryOrder = orders[0];
   const recentOrders = orders.slice(0, 5);
-  const recentNotifications = notifications.slice(0, 4);
 
   return (
     <>
       {loading ? (
-        <LoadingState message="Loading your dashboard…" />
+        <LoadingState message="Connecting to atelier..." />
       ) : error ? (
         <ErrorState message={error} onRetry={handleRetry} />
       ) : data ? (
-        <>
+        <div className="space-y-8">
           {/* Greeting */}
-          <div className="mb-10">
-            <h1 className="font-serif text-3xl md:text-4xl text-brandDark mb-2">
-              {timeOfDayGreeting()},{" "}
-              <span className="text-brandGold">
-                {firstName(data.user.name)}
-              </span>
-            </h1>
-            <p className="font-sans text-brandMuted">
-              Here&apos;s what&apos;s happening with your albums today.
-            </p>
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-hairline">
+            <div>
+              <div className="text-[11px] uppercase tracking-widest text-accent-signature font-mono mb-1">
+                Client Portal · Atelier Workspace
+              </div>
+              <h1 className="font-serif text-3xl md:text-4xl text-ink-primary">
+                {timeOfDayGreeting()},{" "}
+                <span className="text-accent-signature italic font-normal">
+                  {firstName(data.user.name)}
+                </span>
+              </h1>
+              <p className="font-sans text-ink-muted text-sm mt-1">
+                Track active bookbinding progress, download signed invoices, and review proofs.
+              </p>
+            </div>
+
+            <Link
+              href="/portal/orders"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-[2px] bg-accent-signature hover:bg-accent-signature-hover text-ink-on-accent text-xs uppercase tracking-wider font-semibold transition-all shadow-plate focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-accent-signature"
+            >
+              <ShoppingBag className="w-4 h-4" />
+              <span>New Monograph Order</span>
+            </Link>
           </div>
 
-          {/* KPI cards */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-10">
+          {/* ACTIVE ORDER MILESTONE TRACKER */}
+          {primaryOrder && (
+            <div className="p-6 sm:p-8 rounded-[4px] bg-surface-elevated border border-hairline shadow-monograph relative overflow-hidden">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-hairline mb-6">
+                <div>
+                  <span className="text-[10px] uppercase font-mono tracking-widest text-accent-signature block">
+                    Active Production Queue
+                  </span>
+                  <div className="flex items-center gap-3 mt-1">
+                    <h2 className="font-serif text-2xl text-ink-primary font-medium">
+                      Order {primaryOrder.order_code}
+                    </h2>
+                    <span className="text-xs px-2.5 py-0.5 rounded-[2px] border border-hairline bg-surface-canvas text-ink-secondary tabular-nums">
+                      {primaryOrder.design_tier} Layout · {primaryOrder.sheet_count} Spreads
+                    </span>
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-2">
+                  <a
+                    href={`/api/orders/${primaryOrder.id}/pdf?type=invoice`}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[2px] bg-surface-canvas border border-hairline text-ink-secondary hover:text-ink-primary text-xs transition-colors"
+                  >
+                    <Download className="w-3.5 h-3.5 text-accent-signature" />
+                    <span>Download Invoice</span>
+                  </a>
+                  <Link
+                    href={`/contact?orderId=${primaryOrder.order_code}`}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[2px] bg-surface-canvas border border-hairline text-ink-secondary hover:text-ink-primary text-xs transition-colors"
+                  >
+                    <HelpCircle className="w-3.5 h-3.5 text-accent-signature" />
+                    <span>Studio Support</span>
+                  </Link>
+                </div>
+              </div>
+
+              {/* 6-Stage Visual Milestone Stepper */}
+              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2 mb-6">
+                {[
+                  { key: "received", label: "1. Received", active: true },
+                  { key: "verified", label: "2. Verified", active: primaryOrder.status !== "awaiting_design" },
+                  { key: "in_design", label: "3. In Design", active: ["in_design", "review", "revision_requested", "approved", "printing", "quality_check", "dispatched", "delivered"].includes(primaryOrder.status) },
+                  { key: "review", label: "4. Proof Review", active: ["review", "approved", "printing", "quality_check", "dispatched", "delivered"].includes(primaryOrder.status) },
+                  { key: "printing", label: "5. Hand Binding", active: ["printing", "quality_check", "dispatched", "delivered"].includes(primaryOrder.status) },
+                  { key: "dispatched", label: "6. Dispatched", active: ["dispatched", "delivered"].includes(primaryOrder.status) },
+                ].map((step) => (
+                  <div
+                    key={step.key}
+                    className={`p-3 rounded-[4px] border text-center transition-all ${
+                      step.active
+                        ? "bg-accent-signature/10 border-accent-signature/40 text-ink-primary"
+                        : "bg-surface-canvas border-hairline text-ink-faint"
+                    }`}
+                  >
+                    <div className="text-[10px] font-mono tracking-widest uppercase mb-1">
+                      {step.active ? "Completed / In Progress" : "Queued"}
+                    </div>
+                    <div className="font-sans text-xs font-medium">
+                      {step.label}
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              {/* Next Expected Action Banner */}
+              <div className="p-4 rounded-[4px] bg-surface-canvas border border-hairline flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+                <div className="flex items-center gap-3">
+                  <Sparkles className="w-4 h-4 text-accent-signature flex-shrink-0" />
+                  <div>
+                    <span className="font-medium text-ink-primary block">
+                      Next Action:{" "}
+                      {primaryOrder.status === "review"
+                        ? "Review Digital Monograph Proof"
+                        : primaryOrder.status === "revision_requested"
+                        ? "Studio Implementing Revisions"
+                        : "Assets Verified — No Action Required"}
+                    </span>
+                    <span className="text-ink-muted text-[11px]">
+                      Our bookbinders will update your digital docket upon completing the current stage.
+                    </span>
+                  </div>
+                </div>
+
+                <Link
+                  href="/portal/orders"
+                  className="shrink-0 text-accent-signature hover:underline text-xs flex items-center gap-1 font-medium"
+                >
+                  <span>View Full Order Docket</span>
+                  <ChevronRight className="w-3.5 h-3.5" />
+                </Link>
+              </div>
+            </div>
+          )}
+
+          {/* KPI Hairline Ledger */}
+          <div className="grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-hairline border border-hairline bg-surface-elevated rounded-[4px] shadow-plate">
             {kpis.map((kpi) => (
               <KpiCard
                 key={kpi.label}
@@ -164,27 +282,27 @@ export default function PortalDashboardPage() {
           </div>
 
           {/* Recent orders */}
-          <div className="bg-brandSurface border border-brandBorder rounded-2xl overflow-hidden mb-10">
-            <div className="px-6 py-5 border-b border-brandBorder flex items-center justify-between">
-              <h2 className="font-serif text-xl text-brandDark">
-                Recent Orders
+          <div className="bg-surface-elevated border border-hairline rounded-xl overflow-hidden shadow-plate">
+            <div className="px-6 py-4 border-b border-hairline flex items-center justify-between">
+              <h2 className="font-serif text-lg text-ink-primary font-medium">
+                Recent Monograph Orders
               </h2>
               <Link
                 href="/portal/orders"
-                className="font-sans text-sm text-brandGold hover:text-brandGoldHover transition-colors"
+                className="font-sans text-xs text-accent-signature hover:underline transition-colors"
               >
-                View all
+                View all orders →
               </Link>
             </div>
 
             {recentOrders.length === 0 ? (
               <div className="p-10 text-center">
-                <p className="font-sans text-brandMuted mb-4">
-                  You haven&apos;t placed any orders yet.
+                <p className="font-sans text-ink-muted text-sm mb-4">
+                  You haven&apos;t placed any monograph orders yet.
                 </p>
                 <Link
                   href="/portal/orders"
-                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-brandGold text-black font-sans text-sm font-semibold hover:bg-brandGoldHover transition-colors"
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-sm bg-accent-signature text-surface-canvas font-sans text-xs uppercase tracking-wider font-semibold"
                 >
                   Place your first order
                 </Link>
@@ -193,18 +311,21 @@ export default function PortalDashboardPage() {
               <div className="overflow-x-auto">
                 <table className="w-full text-left">
                   <thead>
-                    <tr className="border-b border-brandBorder">
-                      <th className="px-6 py-3 font-sans text-xs font-semibold uppercase tracking-wider text-brandMuted">
-                        Order
+                    <tr className="border-b border-hairline bg-surface-canvas/50">
+                      <th className="px-6 py-3 font-sans text-[11px] font-medium uppercase tracking-wider text-ink-muted">
+                        Order Code
                       </th>
-                      <th className="px-6 py-3 font-sans text-xs font-semibold uppercase tracking-wider text-brandMuted">
+                      <th className="px-6 py-3 font-sans text-[11px] font-medium uppercase tracking-wider text-ink-muted">
                         Placed On
                       </th>
-                      <th className="px-6 py-3 font-sans text-xs font-semibold uppercase tracking-wider text-brandMuted">
+                      <th className="px-6 py-3 font-sans text-[11px] font-medium uppercase tracking-wider text-ink-muted">
                         Design Tier
                       </th>
-                      <th className="px-6 py-3 font-sans text-xs font-semibold uppercase tracking-wider text-brandMuted">
-                        Status
+                      <th className="px-6 py-3 font-sans text-[11px] font-medium uppercase tracking-wider text-ink-muted">
+                        Stage
+                      </th>
+                      <th className="px-6 py-3 font-sans text-[11px] font-medium uppercase tracking-wider text-ink-muted text-right">
+                        Invoice
                       </th>
                     </tr>
                   </thead>
@@ -212,28 +333,39 @@ export default function PortalDashboardPage() {
                     {recentOrders.map((order) => (
                       <tr
                         key={order.id}
-                        className="border-b border-brandBorder last:border-0 hover:bg-brandBg/60 transition-colors"
+                        className="border-b border-hairline last:border-0 hover:bg-surface-canvas/60 transition-colors text-xs"
                       >
-                        <td className="px-6 py-4">
+                        <td className="px-6 py-3.5">
                           <Link
                             href="/portal/orders"
-                            className="font-sans text-sm text-brandDark hover:text-brandGold transition-colors"
+                            className="font-mono font-medium text-accent-signature hover:underline"
                           >
                             {order.order_code}
                           </Link>
                         </td>
-                        <td className="px-6 py-4 font-sans text-sm text-brandMuted">
+                        <td className="px-6 py-3.5 text-ink-muted tabular-nums">
                           {formatDate(order.created_at)}
                         </td>
-                        <td className="px-6 py-4 font-sans text-sm text-brandMuted capitalize">
+                        <td className="px-6 py-3.5 text-ink-secondary capitalize">
                           {order.design_tier}
                         </td>
-                        <td className="px-6 py-4">
+                        <td className="px-6 py-3.5">
                           <span
-                            className={`inline-flex items-center px-3 py-1 rounded-full border font-sans text-xs font-medium ${STATUS_STYLES[order.status]}`}
+                            className={`inline-flex items-center px-2 py-0.5 rounded-[2px] text-[11px] font-medium border ${STATUS_STYLES[order.status]}`}
                           >
                             {STATUS_LABELS[order.status]}
                           </span>
+                        </td>
+                        <td className="px-6 py-3.5 text-right">
+                          <a
+                            href={`/api/orders/${order.id}/pdf?type=invoice`}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="inline-flex items-center gap-1 text-[11px] text-ink-muted hover:text-ink-primary"
+                          >
+                            <Download className="w-3 h-3 text-accent-signature" />
+                            <span>PDF</span>
+                          </a>
                         </td>
                       </tr>
                     ))}
@@ -243,53 +375,19 @@ export default function PortalDashboardPage() {
             )}
           </div>
 
-          {/* Recent notifications */}
-          <div className="bg-brandSurface border border-brandBorder rounded-2xl overflow-hidden">
-            <div className="px-6 py-5 border-b border-brandBorder flex items-center justify-between">
-              <h2 className="font-serif text-xl text-brandDark">
-                Notifications
-              </h2>
-              <Link
-                href="/portal/notifications"
-                className="font-sans text-sm text-brandGold hover:text-brandGoldHover transition-colors"
-              >
-                View all
-              </Link>
-            </div>
-
-            {recentNotifications.length === 0 ? (
-              <p className="p-10 font-sans text-brandMuted text-center">
-                No notifications yet. We&apos;ll keep you posted here.
+          {/* 30-Day Retention Notice */}
+          <div className="p-4 rounded-lg bg-surface-elevated/70 border border-hairline flex items-start gap-3">
+            <ShieldCheck className="w-5 h-5 text-accent-signature mt-0.5 flex-shrink-0" />
+            <div className="text-xs space-y-1">
+              <span className="font-medium text-ink-primary block">
+                30-Day Working Asset Archival Policy
+              </span>
+              <p className="text-[11px] text-ink-muted leading-relaxed">
+                Client RAW files and master spreads are retained in our secure working drive for exactly 30 days following project sign-off, after which they are permanently purged. Final print-ready vectors and financial accounting receipts remain archived indefinitely.
               </p>
-            ) : (
-              <ul className="divide-y divide-brandBorder">
-                {recentNotifications.map((notification) => (
-                  <li
-                    key={notification.id}
-                    className="px-6 py-4 flex items-start gap-3"
-                  >
-                    <span
-                      className={`mt-1.5 w-2 h-2 rounded-full shrink-0 ${
-                        notification.is_read ? "bg-brandBorder" : "bg-brandGold"
-                      }`}
-                    />
-                    <div className="min-w-0">
-                      <p className="font-sans text-sm text-brandDark">
-                        {notification.title}
-                      </p>
-                      <p className="font-sans text-sm text-brandMuted mt-0.5 line-clamp-2">
-                        {notification.message}
-                      </p>
-                      <p className="font-sans text-xs text-brandMuted mt-1">
-                        {formatDate(notification.created_at)}
-                      </p>
-                    </div>
-                  </li>
-                ))}
-              </ul>
-            )}
+            </div>
           </div>
-        </>
+        </div>
       ) : null}
     </>
   );

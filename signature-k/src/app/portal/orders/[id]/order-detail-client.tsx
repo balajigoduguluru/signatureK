@@ -7,11 +7,11 @@ import { requestRevision } from "@/lib/api/customer";
 import type { Order } from "@/types/database";
 import {
   ErrorState,
-  LoadingState,
   STATUS_LABELS,
   STATUS_STYLES,
   formatDate,
 } from "../../shared";
+import { usePreferences } from "@/components/PreferencesProvider";
 
 interface OrderDetailClientProps {
   order: Order | null;
@@ -23,27 +23,17 @@ export default function OrderDetailClient({
   error: initialError,
 }: OrderDetailClientProps) {
   const router = useRouter();
-  const [order, setOrder] = useState<Order | null>(initialOrder);
-  const [serverError, setServerError] = useState<string | null>(null);
-  const [loading, setLoading] = useState(true);
+  const { formatSize, t } = usePreferences();
+  const [updatedOrder, setUpdatedOrder] = useState<Order | null>(null);
   const [revisionMessage, setRevisionMessage] = useState("");
   const [revisionError, setRevisionError] = useState<string | null>(null);
   const [submittingRevision, setSubmittingRevision] = useState(false);
   const [revisionSubmitted, setRevisionSubmitted] = useState(false);
 
-  if (initialError) {
-    setServerError(initialError);
-    setLoading(false);
-  }
-
-  if (initialOrder !== null) {
-    setOrder(initialOrder);
-    setLoading(false);
-  }
+  const order = updatedOrder ?? initialOrder;
+  const serverError = initialError;
 
   const handleRetry = () => {
-    setLoading(true);
-    setServerError(null);
     router.refresh();
   };
 
@@ -61,7 +51,7 @@ export default function OrderDetailClient({
     setRevisionError(null);
     try {
       const updated = await requestRevision(order.id, revisionMessage.trim());
-      setOrder(updated);
+      setUpdatedOrder(updated);
       setRevisionMessage("");
       setRevisionSubmitted(true);
       router.refresh();
@@ -73,10 +63,6 @@ export default function OrderDetailClient({
       setSubmittingRevision(false);
     }
   };
-
-  if (loading) {
-    return <LoadingState message="Loading order details…" />;
-  }
 
   if (serverError || !order) {
     return (
@@ -93,10 +79,10 @@ export default function OrderDetailClient({
         <div className="flex items-center gap-3 mb-8">
           <button
             onClick={() => history.back()}
-            className="inline-flex items-center gap-2 text-brandMuted hover:text-brandDark transition-colors"
+            className="inline-flex items-center gap-2 text-brandMuted hover:text-brandDark transition-colors cursor-pointer"
           >
             <X className="w-4 h-4" />
-            <span>Back to orders</span>
+            <span>{t.orders.backToOrders}</span>
           </button>
         </div>
 
@@ -109,7 +95,7 @@ export default function OrderDetailClient({
               {order.order_code}
             </h1>
             <p className="font-sans text-sm text-brandMuted">
-              Order placed {formatDate(order.created_at)}
+              {t.orders.placedOn} {formatDate(order.created_at)}
             </p>
           </div>
         </div>
@@ -125,7 +111,7 @@ export default function OrderDetailClient({
             {order.design_tier} tier
           </span>
           <span className="font-sans text-xs text-brandMuted">
-            {order.sheet_count} sheets
+            {order.sheet_count} {t.orders.sheets.toLowerCase()}
           </span>
           {order.designer_name && (
             <span className="font-sans text-xs text-brandMuted">
@@ -137,7 +123,7 @@ export default function OrderDetailClient({
         <dl className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-4 mb-8">
           <div>
             <dt className="font-sans text-xs uppercase tracking-wider text-brandMuted mb-1">
-              Print collection
+              {t.orders.printCollection}
             </dt>
             <dd className="font-sans text-sm text-brandDark capitalize">
               {order.print_collection}
@@ -145,7 +131,7 @@ export default function OrderDetailClient({
           </div>
           <div>
             <dt className="font-sans text-xs uppercase tracking-wider text-brandMuted mb-1">
-              Finish
+              {t.orders.finish}
             </dt>
             <dd className="font-sans text-sm text-brandDark capitalize">
               {order.finish}
@@ -153,15 +139,15 @@ export default function OrderDetailClient({
           </div>
           <div>
             <dt className="font-sans text-xs uppercase tracking-wider text-brandMuted mb-1">
-              Size
+              {t.orders.size}
             </dt>
             <dd className="font-sans text-sm text-brandDark">
-              {order.size_tier}
+              {formatSize(order.size_tier)}
             </dd>
           </div>
           <div>
             <dt className="font-sans text-xs uppercase tracking-wider text-brandMuted mb-1">
-              Revisions
+              {t.orders.revisions}
             </dt>
             <dd className="font-sans text-sm text-brandDark">
               {order.revisions_used} of {order.revisions_included} used
@@ -169,21 +155,29 @@ export default function OrderDetailClient({
           </div>
           <div className="sm:col-span-2">
             <dt className="font-sans text-xs uppercase tracking-wider text-brandMuted mb-1">
-              Photos
+              {t.orders.photos}
             </dt>
             <dd>
-              <a
-                href={order.drive_link}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 font-sans text-sm text-brandGold hover:text-brandGoldHover transition-colors"
-              >
-                Open Google Drive folder
-                <ExternalLink className="w-3.5 h-3.5" />
-              </a>
-              {!order.drive_access_ok && (
-                <span className="ml-2 font-sans text-xs text-brandMuted">
-                  (access not yet confirmed)
+              {order.drive_link ? (
+                <>
+                  <a
+                    href={order.drive_link}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 font-sans text-sm text-brandGold hover:text-brandGoldHover transition-colors"
+                  >
+                    {t.orders.openDrive}
+                    <ExternalLink className="w-3.5 h-3.5" />
+                  </a>
+                  {!order.drive_access_ok && (
+                    <span className="ml-2 font-sans text-xs text-brandMuted">
+                      (access not yet confirmed)
+                    </span>
+                  )}
+                </>
+              ) : (
+                <span className="font-sans text-xs text-brandMuted">
+                  Source media removed under 30-day post-delivery retention policy
                 </span>
               )}
             </dd>
@@ -191,7 +185,7 @@ export default function OrderDetailClient({
           {order.notes && (
             <div className="sm:col-span-2">
               <dt className="font-sans text-xs uppercase tracking-wider text-brandMuted mb-1">
-                Notes
+                {t.orders.notes}
               </dt>
               <dd className="font-sans text-sm text-brandDark whitespace-pre-line">
                 {order.notes}
@@ -203,7 +197,7 @@ export default function OrderDetailClient({
         {/* Revision request */}
         <div className="bg-brandSurface border border-brandBorder rounded-2xl p-6">
           <h2 className="font-serif text-xl text-brandDark mb-4">
-            Request a revision
+            {t.orders.requestRevision}
           </h2>
           {revisionsExhausted ? (
             <p className="font-sans text-sm text-brandMuted">
@@ -238,7 +232,7 @@ export default function OrderDetailClient({
                 className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-brandGold text-black font-sans text-sm font-semibold hover:bg-brandGoldHover transition-colors disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
               >
                 <MessageSquare className="w-4 h-4" />
-                {submittingRevision ? "Submitting…" : "Submit revision"}
+                {submittingRevision ? t.orders.submitting : t.orders.submitRevision}
               </button>
             </>
           )}

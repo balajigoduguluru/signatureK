@@ -1,51 +1,114 @@
-'use client';
+"use client";
 
-import React, { useState } from 'react';
-import { Button } from './Button';
-import { Input } from './Input';
-import { submitEnquiry } from '@/lib/api/enquiries';
+import React, { useState } from "react";
+import { useForm, SubmitHandler } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { submitEnquiry } from "@/lib/api/enquiries";
+import { contactSchema, type ContactFormData } from "@/schemas";
+import { AlertCircle, CheckCircle2 } from "lucide-react";
 
 export function ContactForm() {
-  const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
-  const [error, setError] = useState('');
+  const [serverError, setServerError] = useState("");
 
-  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    setLoading(true);
-    setError('');
+  const {
+    register,
+    handleSubmit,
+    reset,
+    formState: { errors, isSubmitting },
+  } = useForm<ContactFormData>({
+    resolver: zodResolver(contactSchema),
+    defaultValues: {
+      name: "",
+      email: "",
+      message: "",
+      source: "website",
+    },
+  });
+
+  const onSubmit: SubmitHandler<ContactFormData> = async (data) => {
+    setServerError("");
     setSuccess(false);
-
-    const formData = new FormData(e.currentTarget);
     try {
       await submitEnquiry({
-        name: formData.get('name') as string,
-        email: formData.get('email') as string,
-        message: (formData.get('message') as string) || 'Inquiry from Landing Page',
+        name: data.name,
+        email: data.email || undefined,
+        message: data.message,
+        source: data.source,
       });
-
       setSuccess(true);
-      (e.target as HTMLFormElement).reset();
+      reset();
     } catch (err: unknown) {
       console.error(err);
-      setError(err instanceof Error ? err.message : 'An unexpected error occurred. Please try again.');
-    } finally {
-      setLoading(false);
+      setServerError(
+        err instanceof Error ? err.message : "An unexpected error occurred. Please try again."
+      );
     }
   };
 
   return (
-    <form onSubmit={handleSubmit} className="flex flex-col gap-[var(--space-md)] text-left bg-[var(--color-background)] p-8 rounded-2xl shadow-sm border border-[var(--color-border)] max-w-lg mx-auto">
-      {error && <div className="p-3 text-sm text-red-600 bg-red-50 border border-red-200 rounded-md">{error}</div>}
-      {success && <div className="p-3 text-sm text-green-600 bg-green-50 border border-green-200 rounded-md">Thank you for your inquiry. We will get back to you soon.</div>}
-      
-      <Input label="Name" name="name" required placeholder="Jane Doe" />
-      <Input label="Email" name="email" type="email" required placeholder="jane@example.com" />
-      <Input label="Message" name="message" placeholder="How can we help you?" />
-      
-      <Button className="mt-4 w-full" disabled={loading}>
-        {loading ? 'Sending...' : 'Send Inquiry'}
-      </Button>
+    <form
+      onSubmit={handleSubmit(onSubmit)}
+      className="flex flex-col gap-5 text-left bg-[var(--color-background)] p-8 rounded-2xl shadow-sm border border-[var(--color-border)] w-full"
+    >
+      {serverError && (
+        <div className="p-4 text-sm text-red-500 bg-red-50 border border-red-100 rounded-xl flex items-center gap-2">
+          <AlertCircle className="w-4 h-4 shrink-0" />
+          {serverError}
+        </div>
+      )}
+      {success && (
+        <div className="p-4 text-sm text-green-700 bg-green-50 border border-green-200 rounded-xl flex items-center gap-2">
+          <CheckCircle2 className="w-4 h-4 shrink-0 text-green-600" />
+          Thank you for your inquiry. We will get back to you soon.
+        </div>
+      )}
+
+      <div>
+        <label className="block font-sans text-xs font-bold uppercase tracking-wider text-brandMuted mb-2">Name *</label>
+        <input
+          {...register("name")}
+          placeholder="Jane Doe"
+          className="w-full bg-brandBg border border-brandBorder rounded-xl px-4 py-3 font-sans text-sm text-brandDark outline-none focus:border-brandGold transition-colors"
+        />
+        {errors.name && (
+          <p className="font-sans text-xs text-red-400 mt-1">{errors.name.message}</p>
+        )}
+      </div>
+
+      <div>
+        <label className="block font-sans text-xs font-bold uppercase tracking-wider text-brandMuted mb-2">Email</label>
+        <input
+          type="email"
+          {...register("email")}
+          placeholder="jane@example.com"
+          className="w-full bg-brandBg border border-brandBorder rounded-xl px-4 py-3 font-sans text-sm text-brandDark outline-none focus:border-brandGold transition-colors"
+        />
+        {errors.email && (
+          <p className="font-sans text-xs text-red-400 mt-1">{errors.email.message}</p>
+        )}
+      </div>
+
+      <div>
+        <label className="block font-sans text-xs font-bold uppercase tracking-wider text-brandMuted mb-2">Message *</label>
+        <textarea
+          rows={4}
+          {...register("message")}
+          placeholder="How can we help you?"
+          className="w-full bg-brandBg border border-brandBorder rounded-xl px-4 py-3 font-sans text-sm text-brandDark outline-none focus:border-brandGold transition-colors resize-none"
+        />
+        {errors.message && (
+          <p className="font-sans text-xs text-red-400 mt-1">{errors.message.message}</p>
+        )}
+      </div>
+
+      <button
+        type="submit"
+        disabled={isSubmitting}
+        className="mt-4 w-full flex items-center justify-center gap-2 bg-brandDark text-brandSurface hover:bg-brandGold transition-colors rounded-xl py-3.5 font-sans font-medium cursor-pointer disabled:opacity-70"
+      >
+        {isSubmitting ? "Sending..." : "Send Inquiry"}
+      </button>
     </form>
   );
 }

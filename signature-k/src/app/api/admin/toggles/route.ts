@@ -1,31 +1,42 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { z } from 'zod';
+import { withApiHandler } from '@/lib/api/handler';
 import { createClient } from '@/lib/supabase/server';
-import { handleApiError, AuthenticationError, AuthorizationError } from '@/lib/utils/errors';
+import { validateBody } from '@/lib/utils/validation';
 
-export async function GET() {
-  try {
+const toggleSchema = z.object({
+  id: z.string().min(1),
+  is_enabled: z.boolean(),
+});
+
+export const GET = withApiHandler(
+  async () => {
     const supabase = await createClient();
     const { data, error } = await supabase.from('feature_toggles').select('*');
     if (error) throw new Error(error.message);
     return NextResponse.json({ success: true, data });
-  } catch (err) {
-    return handleApiError(err);
-  }
-}
+  },
+  { routeName: 'admin.toggles.list' }
+);
 
-export async function PATCH(request: NextRequest) {
-  try {
+export const PATCH = withApiHandler(
+  async (request: NextRequest) => {
     const supabase = await createClient();
-    const { data: { user }, error: authError } = await supabase.auth.getUser();
-    if (authError || !user) throw new AuthenticationError();
-    const { data: profile } = await supabase.from('users').select('role').eq('id', user.id).single();
-    if (!profile || profile.role !== 'admin') throw new AuthorizationError();
+    const body = await request.json();
+    const validated = validateBody(toggleSchema, body);
 
-    const body = await request.json(); // { id, is_enabled }
-    const { data, error } = await supabase.from('feature_toggles').update({ is_enabled: body.is_enabled }).eq('id', body.id).select().single();
+    const { data, error } = await supabase
+      .from('feature_toggles')
+      .update({ is_enabled: validated.is_enabled })
+      .eq('id', validated.id)
+      .select()
+      .single();
     if (error) throw new Error(error.message);
     return NextResponse.json({ success: true, data });
-  } catch (err) {
-    return handleApiError(err);
+  },
+  {
+    routeName: 'admin.toggles.update',
+    requiredRole: 'superadmin',
+    requiredPermissions: ['toggles:manage'],
   }
-}
+);

@@ -12,7 +12,7 @@ export default function Footer() {
             <Logo light />
           </Link>
           <p className="mt-8 max-w-sm text-sm leading-relaxed text-muted">
-            Curating luxury heirlooms for discerning photographers. Subscribe for exclusive insights on fine art printing and album design.
+            Handcrafted archival monographs and fine-art albums for discerning photographers. Subscribe to our atelier journal for archival printing insights, material releases, and bookbinding craft.
           </p>
           <form className="mt-10 flex max-w-md items-center border-b border-border pb-3">
             <input

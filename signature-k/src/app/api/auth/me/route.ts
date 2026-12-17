@@ -1,7 +1,8 @@
-import { NextResponse } from 'next/server';
-
+import { NextRequest, NextResponse } from 'next/server';
+import { withApiHandler } from '@/lib/api/handler';
+import { requireAuthenticatedActor } from '@/lib/auth/serverAuth';
 import { createClient } from '@/lib/supabase/server';
-import { handleApiError, AuthenticationError } from '@/lib/utils/errors';
+import { AuthenticationError } from '@/lib/utils/errors';
 import type { ApiResponse } from '@/types/api';
 import type { User } from '@/types/database';
 
@@ -9,27 +10,17 @@ type MeResponseData = {
   user: User;
 };
 
-export async function GET(): Promise<
-  NextResponse<ApiResponse<MeResponseData>>
-> {
-  try {
+export const GET = withApiHandler(
+  async (
+    request: NextRequest
+  ): Promise<NextResponse<ApiResponse<MeResponseData>>> => {
+    const actor = await requireAuthenticatedActor(request);
     const supabase = await createClient();
 
-    // getUser() validates the token server-side (not just decoding the JWT)
-    const {
-      data: { user: authUser },
-      error: authError,
-    } = await supabase.auth.getUser();
-
-    if (authError || !authUser) {
-      throw new AuthenticationError('Not authenticated');
-    }
-
-    // Fetch full user profile from public.users table
     const { data: userProfile, error: profileError } = await supabase
       .from('users')
       .select('*')
-      .eq('id', authUser.id)
+      .eq('id', actor.id)
       .single();
 
     if (profileError || !userProfile) {
@@ -46,7 +37,6 @@ export async function GET(): Promise<
       },
       { status: 200 }
     );
-  } catch (error: unknown) {
-    return handleApiError(error);
-  }
-}
+  },
+  { rateLimit: 'auth', routeName: 'auth.me' }
+);

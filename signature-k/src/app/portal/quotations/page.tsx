@@ -13,6 +13,7 @@ import {
   STATUS_STYLES,
   formatDate,
 } from "../shared";
+import { usePreferences } from "@/components/PreferencesProvider";
 
 const TIMELINE_STAGES: { key: OrderStatus; label: string }[] = [
   { key: "awaiting_design", label: "Requested" },
@@ -100,6 +101,7 @@ function OrderTimeline({ status }: { status: OrderStatus }) {
 }
 
 export default function PortalQuotationsPage() {
+  const { formatSize, t } = usePreferences();
   const [orders, setOrders] = useState<Order[] | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -202,8 +204,8 @@ export default function PortalQuotationsPage() {
                       </p>
                       <p className="font-sans text-sm text-brandMuted capitalize">
                         {order.design_tier} tier · {order.print_collection} ·{" "}
-                        {order.finish} · {order.size_tier} · {order.sheet_count}{" "}
-                        sheets
+                        {order.finish} · {formatSize(order.size_tier)} · {order.sheet_count}{" "}
+                        {t.orders.sheets.toLowerCase()}
                       </p>
                     </div>
                     <div className="flex flex-col items-start sm:items-end gap-2">

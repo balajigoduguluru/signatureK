@@ -1,8 +1,19 @@
 "use client";
 
-import React, { useState, useEffect, Suspense } from "react";
+import React, { useState, useEffect, Suspense, useMemo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Cloud, CheckCircle, Loader2, Link as LinkIcon, User, Mail, AlertCircle } from "lucide-react";
+import {
+  Cloud,
+  CheckCircle,
+  Loader2,
+  Link as LinkIcon,
+  User,
+  Mail,
+  AlertCircle,
+  ShieldCheck,
+  Check,
+  Info,
+} from "lucide-react";
 import { submitEnquiry } from "@/lib/api/enquiries";
 import type { DesignTier } from "@/types/enums";
 import Link from "next/link";
@@ -48,6 +59,14 @@ function UploadPage() {
   const [sheetCount, setSheetCount] = useState(
     initialSheets && Number.isInteger(Number(initialSheets)) ? String(initialSheets) : "30",
   );
+
+  // Link format check
+  const isDriveFormatValid = useMemo(() => {
+    if (!driveLink.trim()) return null;
+    return /^https:\/\/(drive|docs)\.google\.com\/(drive\/(?:u\/\d+\/)?folders\/|file\/d\/|open\?id=)/i.test(
+      driveLink.trim()
+    );
+  }, [driveLink]);
 
   useEffect(() => {
     let active = true;
@@ -122,8 +141,6 @@ function UploadPage() {
         if (!driveLink.trim()) throw new Error("Please enter your Google Drive link.");
 
         // Only include config in the guest message when it actually came from the pricing pre-fill.
-        // Otherwise the design tier defaults to "standard" and we'd fabricate a config the
-        // guest never saw or chose.
         const configLine = prefillFromPricing
           ? [designTier, printCollection, finish, sizeTier].map((v) => v.trim()).filter(Boolean).join(" / ")
           : "";
@@ -153,25 +170,39 @@ function UploadPage() {
   };
 
   return (
-    <div className="min-h-screen bg-brandBg pt-24 pb-32 px-6">
-      <div className="max-w-3xl mx-auto">
+    <div className="min-h-screen bg-surface-canvas pt-28 pb-36 px-4 sm:px-6 md:px-10">
+      <div className="max-w-4xl mx-auto">
 
-        {/* Header */}
+        {/* Editorial Header */}
         <div className="text-center mb-10">
-          <h1 className="font-serif text-5xl md:text-6xl text-brandDark mb-6 tracking-tight">
-            {authStatus === "authenticated" ? "Start an Order" : "Request a Quote"}
+          <div className="inline-flex items-center gap-2 mb-3">
+            <span className="w-5 h-px bg-accent-signature" />
+            <span className="text-[11px] uppercase tracking-[0.2em] font-medium text-accent-signature">
+              Studio Intake & Asset Custody
+            </span>
+            <span className="w-5 h-px bg-accent-signature" />
+          </div>
+
+          <h1 className="font-serif text-4xl sm:text-5xl md:text-6xl text-ink-primary mb-4 tracking-tight">
+            {authStatus === "authenticated" ? "Start an Atelier Order" : "Project Intake & Quotation"}
           </h1>
-          <p className="font-sans text-brandMuted text-lg leading-relaxed font-light max-w-xl mx-auto">
+          <p className="font-sans text-ink-muted text-base sm:text-lg leading-relaxed font-light max-w-xl mx-auto">
             {authStatus === "authenticated"
-              ? "Configure your album and submit your images. We'll confirm your order and begin design."
-              : "Share your Google Drive link and our studio will prepare a quotation for you."}
+              ? "Submit your album specifications and image assets. Our master binders will verify the plates and begin layout."
+              : "Share your album preferences and Google Drive folder. Our atelier will prepare an itemized quote within 24 hours."}
           </p>
         </div>
 
-        {/* Auth-aware flow banner */}
+        {/* Auth-aware status banner */}
         {authStatus !== "loading" && (
-          <div className="max-w-3xl mx-auto mb-10">
-            <div className={`flex items-center justify-between gap-4 rounded-xl border px-5 py-4 ${authStatus === "authenticated" ? "border-brandGold/30 bg-brandGold/5" : "border-brandBorder bg-brandSurface"}`}>
+          <div className="mb-8">
+            <div
+              className={`flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-lg border px-5 py-3.5 text-xs ${
+                authStatus === "authenticated"
+                  ? "border-accent-signature/30 bg-accent-signature/5 text-ink-primary"
+                  : "border-hairline bg-surface-elevated text-ink-secondary"
+              }`}
+            >
               <p className="font-sans text-sm text-brandMuted">
                 {authStatus === "authenticated"
                   ? "You're signed in — this will create an order."
@@ -179,7 +210,7 @@ function UploadPage() {
               </p>
               <Link
                 href={authStatus === "authenticated" ? "/pricing" : "/portal/login"}
-                className="shrink-0 text-brandGold hover:text-brandGoldHover font-sans text-xs uppercase tracking-widest font-semibold transition-colors"
+                className="shrink-0 text-accent-signature hover:text-accent-signature-hover font-sans text-xs uppercase tracking-widest font-semibold transition-colors"
               >
                 {authStatus === "authenticated" ? "Just requesting a quote?" : "Sign in to start an order"}
               </Link>
@@ -187,8 +218,41 @@ function UploadPage() {
           </div>
         )}
 
-        {/* Upload Form */}
-        <div className="bg-brandSurface border border-brandBorder rounded-3xl p-8 md:p-12 shadow-2xl shadow-brandDark/5 relative overflow-hidden">
+        {/* 3-Step Reassuring Visual Stepper */}
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-8">
+          <div className="p-3.5 rounded-lg bg-surface-elevated border border-hairline flex items-center gap-3">
+            <div className="w-7 h-7 rounded-full bg-accent-signature/20 text-accent-signature text-xs font-mono flex items-center justify-center font-bold flex-shrink-0">
+              1
+            </div>
+            <div>
+              <div className="text-xs font-medium text-ink-primary">Specifications</div>
+              <div className="text-[11px] text-ink-muted">Format, tier & paper</div>
+            </div>
+          </div>
+
+          <div className="p-3.5 rounded-lg bg-surface-elevated border border-hairline flex items-center gap-3">
+            <div className="w-7 h-7 rounded-full bg-accent-signature/20 text-accent-signature text-xs font-mono flex items-center justify-center font-bold flex-shrink-0">
+              2
+            </div>
+            <div>
+              <div className="text-xs font-medium text-ink-primary">Drive Verification</div>
+              <div className="text-[11px] text-ink-muted">Assets & permissions</div>
+            </div>
+          </div>
+
+          <div className="p-3.5 rounded-lg bg-surface-elevated border border-hairline flex items-center gap-3">
+            <div className="w-7 h-7 rounded-full bg-accent-signature/20 text-accent-signature text-xs font-mono flex items-center justify-center font-bold flex-shrink-0">
+              3
+            </div>
+            <div>
+              <div className="text-xs font-medium text-ink-primary">Studio Review</div>
+              <div className="text-[11px] text-ink-muted">Itemized confirmation</div>
+            </div>
+          </div>
+        </div>
+
+        {/* Main Intake Form Container */}
+        <div className="bg-surface-elevated border border-hairline rounded-xl p-6 sm:p-10 shadow-monograph relative overflow-hidden">
 
           <AnimatePresence mode="wait">
             {!success ? (
@@ -197,128 +261,134 @@ function UploadPage() {
                 onSubmit={handleSubmit}
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
-                exit={{ opacity: 0, scale: 0.95 }}
-                transition={{ duration: 0.3 }}
+                exit={{ opacity: 0, scale: 0.98 }}
+                transition={{ duration: 0.25 }}
                 className="space-y-6"
               >
                 {error && (
-                  <div className="flex items-center gap-3 bg-red-50 border border-red-200 text-red-700 rounded-xl px-4 py-3 text-sm font-sans">
+                  <div className="flex items-center gap-3 bg-red-500/10 border border-red-500/30 text-red-400 rounded-lg px-4 py-3 text-sm font-sans">
                     <AlertCircle className="w-5 h-5 shrink-0" />
                     <span>{error}</span>
                   </div>
                 )}
 
+                {/* Contact Fields for Guest Lead Capture */}
                 {authStatus !== "authenticated" && (
-                  <div className="space-y-2">
-                    <label htmlFor="name" className="block text-sm font-sans font-bold tracking-widest uppercase text-brandDark">
-                      Your Name
-                    </label>
-                    <div className="relative">
-                      <User className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-brandMuted" />
-                      <input
-                        type="text"
-                        id="name"
-                        required
-                        value={name}
-                        onChange={(e) => setName(e.target.value)}
-                        className="w-full bg-brandBg border border-brandBorder rounded-xl py-4 pl-12 pr-4 text-brandDark font-sans focus:outline-none focus:border-brandGold transition-colors placeholder:text-brandMuted/50"
-                        placeholder="e.g. Jane Doe"
-                      />
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div className="space-y-1.5">
+                      <label htmlFor="name" className="block text-xs font-sans font-medium tracking-wider uppercase text-ink-secondary">
+                        Your Name
+                      </label>
+                      <div className="relative">
+                        <User className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-ink-muted" />
+                        <input
+                          type="text"
+                          id="name"
+                          required
+                          value={name}
+                          onChange={(e) => setName(e.target.value)}
+                          className="w-full bg-surface-canvas border border-hairline rounded px-4 py-3 pl-10 text-ink-primary font-sans text-sm focus:outline-none focus:border-accent-signature transition-colors placeholder:text-ink-muted/50"
+                          placeholder="e.g. Jane Doe"
+                        />
+                      </div>
+                    </div>
+
+                    <div className="space-y-1.5">
+                      <label htmlFor="email" className="block text-xs font-sans font-medium tracking-wider uppercase text-ink-secondary">
+                        Email Address <span className="font-normal normal-case text-ink-faint">(for quotation receipt)</span>
+                      </label>
+                      <div className="relative">
+                        <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-ink-muted" />
+                        <input
+                          type="email"
+                          id="email"
+                          value={email}
+                          onChange={(e) => setEmail(e.target.value)}
+                          className="w-full bg-surface-canvas border border-hairline rounded px-4 py-3 pl-10 text-ink-primary font-sans text-sm focus:outline-none focus:border-accent-signature transition-colors placeholder:text-ink-muted/50"
+                          placeholder="photographer@studio.com"
+                        />
+                      </div>
                     </div>
                   </div>
                 )}
 
-                {authStatus !== "authenticated" && (
-                  <div className="space-y-2">
-                    <label htmlFor="email" className="block text-sm font-sans font-bold tracking-widest uppercase text-brandDark">
-                      Email <span className="font-normal normal-case text-brandMuted">(optional)</span>
-                    </label>
-                    <div className="relative">
-                      <Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-brandMuted" />
-                      <input
-                        type="email"
-                        id="email"
-                        value={email}
-                        onChange={(e) => setEmail(e.target.value)}
-                        className="w-full bg-brandBg border border-brandBorder rounded-xl py-4 pl-12 pr-4 text-brandDark font-sans focus:outline-none focus:border-brandGold transition-colors placeholder:text-brandMuted/50"
-                        placeholder="you@example.com"
-                      />
-                    </div>
-                  </div>
-                )}
-
+                {/* Pre-filled / Editable Album Specs */}
                 {(authStatus === "authenticated" || (authStatus === "guest" && prefillFromPricing)) && (
-                  <fieldset className="space-y-6 border border-brandBorder rounded-2xl p-6 bg-brandBg/40">
-                    <legend className="sr-only">Album Configuration</legend>
-                    <p className="text-xs text-brandMuted font-sans -mb-2">
+                  <fieldset className="space-y-4 border border-hairline rounded-lg p-5 sm:p-6 bg-surface-canvas/50">
+                    <legend className="px-2 text-xs font-serif text-accent-signature tracking-wider uppercase">
+                      Album Specifications
+                    </legend>
+                    <p className="text-xs text-ink-muted font-sans -mt-1">
                       {authStatus === "authenticated"
-                        ? "Complete the album configuration so your order can be created with the right options."
-                        : "Pre-filled from the pricing page — adjust as needed for your quote."}
+                        ? "Confirm your album specifications so our atelier can queue the materials."
+                        : "Pre-filled from the pricing configurator — adjust as needed for your quote."}
                     </p>
 
-                    <div className="space-y-2">
-                      <label htmlFor="designTier" className="block text-sm font-sans font-bold tracking-widest uppercase text-brandDark">
-                        Design Tier
-                      </label>
-                      <select
-                        id="designTier"
-                        value={designTier}
-                        onChange={(e) => setDesignTier(e.target.value as DesignTier)}
-                        className="w-full bg-brandBg border border-brandBorder rounded-xl py-4 px-4 text-brandDark font-sans focus:outline-none focus:border-brandGold transition-colors"
-                      >
-                        <option value="basic">Basic</option>
-                        <option value="standard">Standard</option>
-                        <option value="premium">Premium</option>
-                      </select>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                      <div className="space-y-1.5">
+                        <label htmlFor="designTier" className="block text-xs font-sans font-medium tracking-wider uppercase text-ink-secondary">
+                          Design Tier
+                        </label>
+                        <select
+                          id="designTier"
+                          value={designTier}
+                          onChange={(e) => setDesignTier(e.target.value as DesignTier)}
+                          className="w-full bg-surface-elevated border border-hairline rounded px-3.5 py-2.5 text-ink-primary font-sans text-sm focus:outline-none focus:border-accent-signature transition-colors"
+                        >
+                          <option value="basic">Basic Layout</option>
+                          <option value="standard">Standard Atelier</option>
+                          <option value="premium">Premium Curated</option>
+                        </select>
+                      </div>
+
+                      <div className="space-y-1.5">
+                        <label htmlFor="printCollection" className="block text-xs font-sans font-medium tracking-wider uppercase text-ink-secondary">
+                          Print Collection
+                        </label>
+                        <input
+                          type="text"
+                          id="printCollection"
+                          required={authStatus === "authenticated"}
+                          value={printCollection}
+                          onChange={(e) => setPrintCollection(e.target.value)}
+                          className="w-full bg-surface-elevated border border-hairline rounded px-3.5 py-2.5 text-ink-primary font-sans text-sm focus:outline-none focus:border-accent-signature transition-colors placeholder:text-ink-muted/50"
+                          placeholder="e.g. Classic / Elegance / Luxe"
+                        />
+                      </div>
+
+                      <div className="space-y-1.5">
+                        <label htmlFor="finish" className="block text-xs font-sans font-medium tracking-wider uppercase text-ink-secondary">
+                          Finish / Cover Material
+                        </label>
+                        <input
+                          type="text"
+                          id="finish"
+                          required={authStatus === "authenticated"}
+                          value={finish}
+                          onChange={(e) => setFinish(e.target.value)}
+                          className="w-full bg-surface-elevated border border-hairline rounded px-3.5 py-2.5 text-ink-primary font-sans text-sm focus:outline-none focus:border-accent-signature transition-colors placeholder:text-ink-muted/50"
+                          placeholder="e.g. Leather / Silk / Linen"
+                        />
+                      </div>
+
+                      <div className="space-y-1.5">
+                        <label htmlFor="sizeTier" className="block text-xs font-sans font-medium tracking-wider uppercase text-ink-secondary">
+                          Album Format Size
+                        </label>
+                        <input
+                          type="text"
+                          id="sizeTier"
+                          required={authStatus === "authenticated"}
+                          value={sizeTier}
+                          onChange={(e) => setSizeTier(e.target.value)}
+                          className="w-full bg-surface-elevated border border-hairline rounded px-3.5 py-2.5 text-ink-primary font-sans text-sm focus:outline-none focus:border-accent-signature transition-colors placeholder:text-ink-muted/50"
+                          placeholder="e.g. 10x10 / 12x18 / 12x36"
+                        />
+                      </div>
                     </div>
 
-                    <div className="space-y-2">
-                      <label htmlFor="printCollection" className="block text-sm font-sans font-bold tracking-widest uppercase text-brandDark">
-                        Print Collection
-                      </label>
-                      <input
-                        type="text"
-                        id="printCollection"
-                        required={authStatus === "authenticated"}
-                        value={printCollection}
-                        onChange={(e) => setPrintCollection(e.target.value)}
-                        className="w-full bg-brandBg border border-brandBorder rounded-xl py-4 px-4 text-brandDark font-sans focus:outline-none focus:border-brandGold transition-colors placeholder:text-brandMuted/50"
-                        placeholder="e.g. Classic / Elegance / Luxe"
-                      />
-                    </div>
-
-                    <div className="space-y-2">
-                      <label htmlFor="finish" className="block text-sm font-sans font-bold tracking-widest uppercase text-brandDark">
-                        Finish
-                      </label>
-                      <input
-                        type="text"
-                        id="finish"
-                        required={authStatus === "authenticated"}
-                        value={finish}
-                        onChange={(e) => setFinish(e.target.value)}
-                        className="w-full bg-brandBg border border-brandBorder rounded-xl py-4 px-4 text-brandDark font-sans focus:outline-none focus:border-brandGold transition-colors placeholder:text-brandMuted/50"
-                        placeholder="e.g. Matte / Glossy / Satin"
-                      />
-                    </div>
-
-                    <div className="space-y-2">
-                      <label htmlFor="sizeTier" className="block text-sm font-sans font-bold tracking-widest uppercase text-brandDark">
-                        Album Size
-                      </label>
-                      <input
-                        type="text"
-                        id="sizeTier"
-                        required={authStatus === "authenticated"}
-                        value={sizeTier}
-                        onChange={(e) => setSizeTier(e.target.value)}
-                        className="w-full bg-brandBg border border-brandBorder rounded-xl py-4 px-4 text-brandDark font-sans focus:outline-none focus:border-brandGold transition-colors placeholder:text-brandMuted/50"
-                        placeholder="e.g. 12x18 / 12x36"
-                      />
-                    </div>
-
-                    <div className="space-y-2">
-                      <label htmlFor="sheetCount" className="block text-sm font-sans font-bold tracking-widest uppercase text-brandDark">
+                    <div className="space-y-1.5">
+                      <label htmlFor="sheetCount" className="block text-xs font-sans font-medium tracking-wider uppercase text-ink-secondary">
                         Sheet Count (Spreads)
                       </label>
                       <input
@@ -328,58 +398,108 @@ function UploadPage() {
                         min={1}
                         value={sheetCount}
                         onChange={(e) => setSheetCount(e.target.value)}
-                        className="w-full bg-brandBg border border-brandBorder rounded-xl py-4 px-4 text-brandDark font-sans focus:outline-none focus:border-brandGold transition-colors placeholder:text-brandMuted/50"
+                        className="w-full bg-surface-elevated border border-hairline rounded px-3.5 py-2.5 text-ink-primary font-sans text-sm focus:outline-none focus:border-accent-signature transition-colors placeholder:text-ink-muted/50 tabular-nums"
                         placeholder="e.g. 30"
                       />
                     </div>
                   </fieldset>
                 )}
 
-                <div className="space-y-2">
-                  <label htmlFor="driveLink" className="block text-sm font-sans font-bold tracking-widest uppercase text-brandDark">
-                    Google Drive Link
-                  </label>
+                {/* Google Drive Link & Interactive Checker Card */}
+                <div className="space-y-3">
+                  <div className="flex items-center justify-between">
+                    <label htmlFor="driveLink" className="block text-xs font-sans font-medium tracking-wider uppercase text-ink-secondary">
+                      Google Drive Asset Folder
+                    </label>
+                    <span className="text-[11px] text-accent-signature">High-Res RAW / TIFF / JPEGs</span>
+                  </div>
+
                   <div className="relative">
-                    <LinkIcon className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-brandMuted" />
+                    <LinkIcon className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-ink-muted" />
                     <input
                       type="url"
                       id="driveLink"
                       required
                       value={driveLink}
                       onChange={(e) => setDriveLink(e.target.value)}
-                      className="w-full bg-brandBg border border-brandBorder rounded-xl py-4 pl-12 pr-4 text-brandDark font-sans focus:outline-none focus:border-brandGold transition-colors placeholder:text-brandMuted/50"
+                      className={`w-full bg-surface-canvas border rounded px-4 py-3.5 pl-10 text-ink-primary font-sans text-sm focus:outline-none transition-colors placeholder:text-ink-muted/50 ${
+                        isDriveFormatValid === true
+                          ? "border-emerald-500/50 focus:border-emerald-500"
+                          : isDriveFormatValid === false
+                          ? "border-amber-500/50 focus:border-amber-500"
+                          : "border-hairline focus:border-accent-signature"
+                      }`}
                       placeholder="https://drive.google.com/drive/folders/..."
                     />
                   </div>
-                  <p className="text-xs text-brandMuted font-sans">Must contain High-Res JPEGs or RAW files.</p>
+
+                  {/* Interactive Permissions Helper Card */}
+                  <div className="p-4 rounded-lg bg-surface-canvas border border-hairline text-xs space-y-2">
+                    <div className="flex items-start gap-2.5">
+                      <Info className="w-4 h-4 text-accent-signature mt-0.5 flex-shrink-0" />
+                      <div className="space-y-1">
+                        <div className="font-medium text-ink-primary">
+                          Folder Sharing Requirement: <span className="text-accent-signature">&ldquo;Anyone with the link can view&rdquo;</span>
+                        </div>
+                        <p className="text-[11px] text-ink-muted leading-relaxed">
+                          In Google Drive, click Share → General Access → select &ldquo;Anyone with the link&rdquo; (Viewer). This prevents permission delays when our lead bookbinders inspect your spreads.
+                        </p>
+                      </div>
+                    </div>
+
+                    {isDriveFormatValid === true && (
+                      <div className="pt-2 border-t border-hairline flex items-center gap-2 text-emerald-400 text-[11px]">
+                        <Check className="w-3.5 h-3.5" />
+                        <span>Valid Google Drive folder link format detected.</span>
+                      </div>
+                    )}
+                  </div>
                 </div>
 
+                {/* Additional Notes */}
                 {authStatus !== "authenticated" && (
-                  <div className="space-y-2">
-                    <label htmlFor="notes" className="block text-sm font-sans font-bold tracking-widest uppercase text-brandDark">
-                      Additional Instructions
+                  <div className="space-y-1.5">
+                    <label htmlFor="notes" className="block text-xs font-sans font-medium tracking-wider uppercase text-ink-secondary">
+                      Atelier Notes & Instructions <span className="font-normal normal-case text-ink-faint">(optional)</span>
                     </label>
                     <textarea
                       id="notes"
-                      rows={4}
+                      rows={3}
                       value={notes}
                       onChange={(e) => setNotes(e.target.value)}
-                      className="w-full bg-brandBg border border-brandBorder rounded-xl p-4 text-brandDark font-sans focus:outline-none focus:border-brandGold transition-colors placeholder:text-brandMuted/50 resize-none"
-                      placeholder="Any specific editing style, album layout preferences, or rush requirements?"
+                      className="w-full bg-surface-canvas border border-hairline rounded p-3 text-ink-primary font-sans text-sm focus:outline-none focus:border-accent-signature transition-colors placeholder:text-ink-muted/50 resize-none"
+                      placeholder="Specific toning instructions, cover debossing text, wedding date, or deadline requirements..."
                     />
                   </div>
                 )}
 
-                <div className="pt-6 border-t border-brandBorder">
+                {/* 30-Day Protected Data Privacy Notice */}
+                <div className="p-4 rounded-lg bg-surface-canvas/80 border border-hairline flex items-start gap-3">
+                  <ShieldCheck className="w-5 h-5 text-accent-signature mt-0.5 flex-shrink-0" />
+                  <div className="text-xs space-y-1">
+                    <div className="flex items-center gap-2">
+                      <span className="font-medium text-ink-primary">30-Day Working Asset Custody Policy</span>
+                      <span className="text-[10px] uppercase font-mono px-1.5 py-0.2 rounded bg-surface-elevated border border-hairline text-accent-signature">
+                        Automated Purge
+                      </span>
+                    </div>
+                    <p className="text-[11px] text-ink-muted leading-relaxed">
+                      Client RAW files and master spreads are retained in our secure working drive for exactly 30 days following project sign-off, after which they are permanently purged. Final print-ready vectors and financial accounting receipts remain archived indefinitely.
+                    </p>
+                  </div>
+                </div>
+
+                {/* Submit Action */}
+                <div className="pt-4 border-t border-hairline">
                   <button
                     type="submit"
                     disabled={loading}
-                    className="w-full py-4 bg-brandDark text-brandSurface font-sans text-sm font-bold tracking-widest uppercase rounded-xl hover:bg-brandGold transition-colors disabled:opacity-50 flex items-center justify-center gap-3"
+                    className="w-full py-4 bg-accent-signature hover:bg-accent-signature-hover text-surface-canvas font-sans text-xs font-medium tracking-[0.16em] uppercase rounded-sm transition-all shadow-plate hover:-translate-y-0.5 disabled:opacity-50 flex items-center justify-center gap-3 cursor-pointer"
                   >
                     {loading ? (
-                      <><Loader2 className="w-5 h-5 animate-spin" /> Submitting Project...</>
+                      <><Loader2 className="w-4 h-4 animate-spin" /> Submitting Project...</>
                     ) : (
-                      <><Cloud className="w-5 h-5" /> Submit Google Drive Link</>
+                      <><Cloud className="w-4 h-4" /> Submit Google Drive Link</>
                     )}
                   </button>
                 </div>
@@ -387,20 +507,21 @@ function UploadPage() {
             ) : (
               <motion.div
                 key="success"
-                initial={{ opacity: 0, scale: 0.95 }}
+                initial={{ opacity: 0, scale: 0.96 }}
                 animate={{ opacity: 1, scale: 1 }}
-                className="text-center py-16"
+                className="text-center py-12 px-4"
               >
-                <div className="w-24 h-24 bg-green-500/10 rounded-full flex items-center justify-center mx-auto mb-8">
-                  <CheckCircle className="w-12 h-12 text-green-600" />
+                <div className="w-16 h-16 bg-accent-signature/15 border border-accent-signature/30 rounded-full flex items-center justify-center mx-auto mb-6">
+                  <CheckCircle className="w-8 h-8 text-accent-signature" />
                 </div>
-                <h2 className="font-serif text-4xl text-brandDark mb-4">Project Submitted!</h2>
-                <p className="font-sans text-brandMuted text-lg font-light max-w-md mx-auto mb-10">
-                  Your Google Drive link has been securely received by our editing team. We will review the assets and begin design shortly.
+                <h2 className="font-serif text-3xl sm:text-4xl text-ink-primary mb-3">Project Submitted!</h2>
+                <p className="font-sans text-ink-muted text-base font-light max-w-md mx-auto mb-8 leading-relaxed">
+                  Your Google Drive link has been securely received by our studio atelier. Our colorists and bookbinders will review the assets and prepare your project docket.
                 </p>
                 <button
+                  type="button"
                   onClick={resetForm}
-                  className="px-8 py-3 bg-brandBg border border-brandBorder text-brandDark font-sans text-sm font-bold tracking-widest uppercase rounded-full hover:border-brandGold transition-colors"
+                  className="px-6 py-2.5 bg-surface-canvas border border-hairline hover:border-accent-signature text-ink-primary font-sans text-xs tracking-wider uppercase rounded-sm transition-colors cursor-pointer"
                 >
                   Submit Another Link
                 </button>
